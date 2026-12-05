@@ -20,3 +20,18 @@ checks:
   # A ticker "covers" a year if it has prices on at least this share of that year's
   # index trading days.
   year_coverage_min: 0.98
+# --- US validation (scripts/validate_us_history.py) ---
+us_validation:
+  # fja05680/sp500 on GitHub, downloaded 2026-12-06 (sha256 in the script output).
+  membership_file: data/raw/historical_30y/sp500_membership/sp500_ticker_start_end.csv
+  departed_cache: data/raw/historical_30y/us_departed.csv
+  frozen_cache: data/raw/us.csv
+  # A departed member is "covered" if Yahoo has prices on this share of its spell.
+  departed_min_frac: 0.90
+  # Daily log-return disagreement with the frozen cache above this counts as a mismatch
+  # (1e-4 = 1bp: far above float noise, far below any real price revision).
+  overlap_tol_logret: 0.0001
+  # A jump is "next to a split" if a split is recorded within this many calendar days.
+  split_window_days: 3
+  max_missing_frac: 0.02          # same as configs/us.yaml data.max_missing_frac
+  max_flat_runs: 1                # one 5-day stale run allowed (thin holiday weeks)
