@@ -1,0 +1,22 @@
+# Long-history data-availability audit (research/30y-historical-data branch).
+# EXPLORATORY: not part of the pre-registered study. It only measures how much
+# trustworthy history Yahoo has for the existing universes; it runs no strategy.
+seed: 42
+start: "1996-01-01"
+end: "2026-11-30"
+cache_dir: data/raw/historical_30y
+out_dir: results/historical_30y
+# Universes are read from the frozen market configs (tickers + index), never copied.
+markets:
+  india: configs/india.yaml
+  us: configs/us.yaml
+checks:
+  # |daily log return| above this is flagged as a suspicious jump (possible bad
+  # split/bonus adjustment). log(1.5) ~ 0.405: a 50% one-day move is rare for a
+  # large-cap and common for an unadjusted 1:2 split.
+  jump_abs_logret: 0.405
+  # A run of identical closes this long suggests a stale/padded price feed.
+  flat_run_days: 5
+  # A ticker "covers" a year if it has prices on at least this share of that year's
+  # index trading days.
+  year_coverage_min: 0.98
