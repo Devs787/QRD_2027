@@ -1,0 +1,30 @@
+# --- Python ---
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# --- data & results are regenerable; never commit ---
+data/
+results/
+practice/
+
+# --- secrets ---
+.env
+
+# --- LaTeX aux ---
+*.aux
+*.bbl
+*.blg
+*.log
+*.out
+*.synctex.gz
+*.toc
+*.fls
+*.fdb_latexmk
+
+# --- editor / OS ---
+.DS_Store
+.ipynb_checkpoints/
+logs/
