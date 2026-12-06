@@ -124,3 +124,46 @@ H3b and H4 criteria apply unchanged.
   the same last 15 years for every variant.
 
 The test period is fixed here and is not moved after seeing results.
+
+---
+
+## Addendum B (2026-12-06, before any Addendum B result exists)
+
+**Question (from the user):** does a more meaningful profit label make P(profit) reliable,
+and what are the Regime-ACI (C3) confidence values per signal?
+
+Known before writing this (used only to design the rule, not to choose labels by their
+returns): for A5 signals in `us_30y`, 25.9% of counterfactual trades exit by convergence,
+71.1% by max_hold, 3.0% at window end.
+
+**Runs:** V0, the abs-score runs `us_30y` (69 names) and `us_30y_pit` (56 names). V1 is not
+used because vol-normalisation failed H1b. **Signals:** gate-ruled z-signals of
+**A5_racspt** (the full RAC-SPT). **Interval / alpha features:** from the **regime_aci (C3)**
+forecasts. Everything else (features, 6 candidates, nested selection, embargo, regressor)
+is unchanged from H3/H4.
+
+**Labels** (each a separate model, both reported):
+- **L1 meaningful profit:** counterfactual net return > one extra round-trip cost,
+  `2*c_leg + c_slip` = 0.0012 (from the run config). The trade must earn its cost twice.
+- **L2 convergence:** the counterfactual trade exits because the z-score converged
+  (`counterfactual_exit == "convergence"`), not by time-out or stop.
+
+**Decision rule (per label):** TRADE (BUY_SPREAD / SELL_SPREAD by signal side) only if
+P(label) > the training base rate of that label (known at the window start), AND the
+expected net return > 0, AND signed ŷ ≥ 0. Otherwise NO_TRADE.
+
+**Hypotheses** (each must hold on BOTH universes):
+- **B1 (per label)** Brier skill score of the primary model vs the training base rate > 0, AND
+  win rate of the label in the top predicted-P quintile > the bottom quintile.
+- **B2 (per label)** TRADE signals: mean net return > 0 with a one-sided t-test p < 0.05, AND
+  above the mean over all signals.
+
+The labels and the 0.0012 margin are fixed here. If both labels fail, P(profit) is
+reported as not reliable, the decision stays NO_TRADE, and no further label is tried on
+this data without a new dated addendum.
+
+**Regime-ACI confidence value per signal** (reported for every signal, no criterion):
+- the C3 90% interval issued that day;
+- alpha_t of the signal's regime group;
+- the C3 coverage in that regime over all forecasts that had **matured before** the signal
+  date (expanding, strictly past data), and its count n.
