@@ -35,3 +35,18 @@ us_validation:
   split_window_days: 3
   max_missing_frac: 0.02          # same as configs/us.yaml data.max_missing_frac
   max_flat_runs: 1                # one 5-day stale run allowed (thin holiday weeks)
+# --- confidence report (scripts/confidence_report.py) ---
+# Stress periods named before any 30-year result existed (2026-12-06). Dates are the
+# conventional S&P 500 peak-to-trough spans; full decades are listed as well.
+confidence_report:
+  periods:
+    "1996-1999":           ["1996-01-01", "1999-12-31"]
+    "2000-2009":           ["2000-01-01", "2009-12-31"]
+    "2010-2019":           ["2010-01-01", "2019-12-31"]
+    "2020-2026":           ["2020-01-01", "2026-12-31"]
+    "dotcom_crash":        ["2000-03-24", "2002-10-09"]
+    "financial_crisis":    ["2007-10-09", "2009-03-09"]
+    "covid_crash":         ["2020-02-19", "2020-03-23"]
+    "2022_bear":           ["2022-01-03", "2022-10-12"]
+  # Which walk-forward strategy's gate to score for selection value.
+  gate_strategy: A3_cp_aci
