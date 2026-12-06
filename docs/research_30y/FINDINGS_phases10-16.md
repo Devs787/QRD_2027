@@ -62,3 +62,32 @@ base rate. Per the pre-registration, the decision is **NO_TRADE** for every sign
   universes (n ≈ 13k–19k matured forecasts). C3 intervals are honest per regime.
 - Final decision per the pre-registration: **NO_TRADE** for every signal
   (`results/research_30y/addendum_b/regime_aci_confidence_card_*.csv`).
+
+## Audit of Addendum B + Regime-ACI confidence (Steps 1 and 7), 2026-12-06
+
+`scripts/audit_addendum_b.py` re-derives every number from the raw walk-forward files,
+with code separate from `racspt.reliability`. **52/52 checks pass**
+(`results/research_30y/addendum_b/audit.csv`).
+
+- **Duplicates:** none in any prediction or confidence file.
+- **Labels:** L1 and L2 recomputed from events.csv match every saved label, and the net
+  returns match.
+- **Embargo / leakage:** in every window, the latest exit among the re-derived training
+  signals is before the test window starts. The smallest gap is 2 calendar days: no leak,
+  but the margin is tight.
+- **Decision rule:** re-applying the Addendum B rule reproduces every BUY_SPREAD /
+  SELL_SPREAD / NO_TRADE decision.
+- **Verdicts:** B1 and B2 recomputed independently match the saved verdicts for all four
+  run/label pairs. The top-minus-bottom gap differs slightly for tied predictions
+  (L1, 69 names: 0.0300 vs 0.0291), because ties are ranked differently; the verdict does
+  not change.
+- **Regime-ACI confidence:** interval, y_hat and alpha_t match forecasts.csv on the same
+  date and pair. The regime matches the filtered label in both events.csv and
+  forecasts.csv. Past-only coverage recomputed by brute force (300 random signals per run)
+  matches, and no forecast maturing on or after the signal date was used.
+
+**Found while auditing (affects Step 5):** the counterfactual net return deducts
+`2*c_leg` only and does not deduct `c_slip` (`backtest._counterfactual_return`). Every
+after-cost number based on counterfactuals (phases 6–9, H3/H4, B1/B2) is therefore about
+2 bp per trade too optimistic. This does not change any verdict, because none of them
+passed on profitability.
