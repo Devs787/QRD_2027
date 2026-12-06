@@ -109,3 +109,6 @@ addendum_b:
   strategy: A5_racspt
   mode: regime_aci
   labels: [L1_meaningful_profit, L2_convergence]
+# --- figures (scripts/make_30y_figures.py) ---
+figures_30y:
+  calibration_bins: 10          # equal-count bins in the reliability diagrams
