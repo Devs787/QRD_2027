@@ -28,3 +28,6 @@ practice/
 .DS_Store
 .ipynb_checkpoints/
 logs/
+
+# --- paper trading: raw daily price snapshots are large; their sha256 is in each day log ---
+paper_ledger/*/snapshots/

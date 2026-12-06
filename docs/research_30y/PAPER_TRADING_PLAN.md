@@ -1,8 +1,40 @@
-# Step 9 — Paper-trading plan (PROPOSAL, not started)
+# Step 9 — Paper trading (infrastructure BUILT, collection NOT started)
 
-Status: design only. Nothing here runs, places orders, or connects to a broker.
-Implementation starts only after the owner approves this plan and the open decisions
-at the bottom.
+Status (2026-12-06): the pipeline, ledger and tests are implemented, and the replay check
+passes 18/18. No paper day has been recorded, nothing is scheduled, and nothing connects
+to a broker. Each day is run by hand: `python scripts/paper_daily.py --asof YYYY-MM-DD`
+after the US close.
+
+| Piece | File |
+|---|---|
+| library (pure day function, ledger, hash chain, validation) | `src/racspt/paper.py` |
+| frozen settings | `configs/paper/paper_v1.yaml`, `configs/paper/us_30y_pt_v1.yaml` |
+| freeze (manifest, P(profit) model, regime prior; once) | `scripts/paper_freeze.py` |
+| one day | `scripts/paper_daily.py` |
+| replay acceptance (must reproduce the walk-forward) | `scripts/paper_replay_check.py` |
+| tests | `tests/test_paper.py` |
+
+Defaults chosen for the open decisions below (change them BEFORE freezing, never after):
+universe us_30y (69 names), base costs (xbase), start 2026-12-07, Yahoo data from
+2022-01-03, manual run. Run the paper job from a dedicated checkout of the frozen commit
+(`git worktree add ../QRD_paper <commit>`), so research edits elsewhere cannot touch it;
+any edit to `src/racspt/*.py` makes the daily job refuse to run.
+
+Replay acceptance (window 17, 2007-03-13..2007-09-10, 126 days): pair selection; 1,008
+predictions (every one equal to the walk-forward's forecast, interval, alpha, z, regime);
+57/57 signal statuses; 8/8 BUY/SELL decisions, fills and closed trades (net return,
+trading cost, borrow); 968 matured interval coverage flags; and the hash chain all match
+(`results/research_30y/paper_replay_v1/replay_check.csv`).
+
+Known, documented differences between live and replay:
+- Live data starts at `data_start`, so the HMM forward filter starts there rather than in
+  1996. With 3.5+ years of burn-in before the first trade, the effect of the starting
+  point is negligible, but it is not bit-identical to the research run.
+- Adjusted closes are re-downloaded daily. Vendor revisions of past returns are measured
+  against the previous snapshot and logged as a warning. Pairs are selected once, on
+  the first day of each window, and then kept fixed.
+- Matured intervals whose origin is in a previous window are not recorded, exactly as in
+  the research coverage numbers (their targets are NaN there).
 
 ## 0. What paper trading can and cannot tell us
 
