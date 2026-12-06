@@ -91,3 +91,8 @@ with code separate from `racspt.reliability`. **52/52 checks pass**
 after-cost number based on counterfactuals (phases 6–9, H3/H4, B1/B2) is therefore about
 2 bp per trade too optimistic. This does not change any verdict, because none of them
 passed on profitability.
+
+**Step 5 (explicit costs, 2026-12-06):** see `STEP5_COSTS.md`. The missing slippage is now
+deducted, and explicit spread, borrow and a 1-day delay are modelled, with a 54/54 audit
+and no double counting. Under realistic costs RAC-SPT is about break-even, not
+significant, and at the placebo median in all scenarios. Verdict unchanged: NO_TRADE.
