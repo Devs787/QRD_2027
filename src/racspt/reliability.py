@@ -235,3 +235,46 @@ def per_pair(d: pd.DataFrame, min_n: int) -> pd.DataFrame:
                      "mean_p": g["p_primary"].mean(), "n_trade": len(taken),
                      "mean_net_ret_traded": taken.mean() if len(taken) else np.nan})
     return pd.DataFrame(rows).sort_values("n", ascending=False)
+
+
+# ----------------------------------------------------------------------------------
+# Addendum B: alternative labels and Regime-ACI confidence per signal
+# ----------------------------------------------------------------------------------
+
+
+def past_regime_coverage(fc: pd.DataFrame, sig: pd.DataFrame, mode: str,
+                         horizon: int) -> pd.DataFrame:
+    """For each signal: coverage of ``mode`` in the signal's regime over forecasts whose
+    target had matured strictly BEFORE the signal date (expanding, past data only).
+
+    A forecast issued on trading day t matures on t + horizon trading days; the trading
+    calendar is the sorted set of forecast dates (windows are contiguous).
+    """
+    f = fc[(fc["mode"] == mode) & fc["target"].notna()].copy()
+    f["date"] = pd.to_datetime(f["date"])
+    cal = pd.DatetimeIndex(sorted(f["date"].unique()))
+    pos = cal.searchsorted(f["date"]) + horizon
+    f = f[pos < len(cal)]
+    f["mature"] = cal[pos[pos < len(cal)]]
+    out = np.full(len(sig), np.nan)
+    n_out = np.zeros(len(sig), dtype=int)
+    for reg, g in f.groupby("regime"):
+        g = g.sort_values("mature")
+        m = g["mature"].to_numpy()
+        cum = np.concatenate([[0], np.cumsum(g["covered"].astype(float).to_numpy())])
+        idx = np.where(sig["regime"].to_numpy() == reg)[0]
+        k = np.searchsorted(m, sig["date"].to_numpy()[idx], side="left")  # mature < date
+        n_out[idx] = k
+        with np.errstate(invalid="ignore", divide="ignore"):
+            out[idx] = np.where(k > 0, cum[k] / np.maximum(k, 1), np.nan)
+    return pd.DataFrame({"regime_past_coverage": out, "regime_past_n": n_out},
+                        index=sig.index)
+
+
+def decide_vs_base(pred: pd.DataFrame, eret_min: float) -> pd.DataFrame:
+    """Addendum B rule: TRADE iff P > training base rate, E[ret] > eret_min, signed y_hat >= 0."""
+    d = pred.copy()
+    ok = (d["p_primary"] > d["base_rate"]) & (d["e_ret"] > eret_min) & (d["signed_yhat"] >= 0)
+    act = np.where(d["side"] == "LONG_SPREAD", "BUY_SPREAD", "SELL_SPREAD")
+    d["decision"] = np.where(ok, act, "NO_TRADE")
+    return d

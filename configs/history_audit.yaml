@@ -103,3 +103,9 @@ reliability:
   addendum_a:
     train_years: 15
     eval_start: "2011-09-09"
+# Addendum B (PREREG, 2026-12-06): alternative labels on A5 + Regime-ACI confidence
+addendum_b:
+  runs: [us_30y, us_30y_pit]
+  strategy: A5_racspt
+  mode: regime_aci
+  labels: [L1_meaningful_profit, L2_convergence]

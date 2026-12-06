@@ -68,3 +68,25 @@ def test_train_years_limits_history():
     assert full["n_train"].iloc[0] == 793
     assert short["n_train"].iloc[0] < 300            # ~1 year of business days
     assert len(full) == len(short)                   # same test signals
+
+
+def test_past_regime_coverage_uses_only_matured_forecasts():
+    dates = pd.bdate_range("2001-01-01", periods=10)
+    fc = pd.DataFrame({"date": dates.strftime("%Y-%m-%d"), "mode": "regime_aci",
+                       "regime": "bull", "target": 0.0,
+                       "covered": [True, False] + [True] * 8})
+    sig = pd.DataFrame({"date": [dates[2], dates[4], dates[4]],
+                        "regime": ["bull", "bull", "bear"]})
+    c = rl.past_regime_coverage(fc, sig, "regime_aci", horizon=2)
+    # forecast of day 0 matures on day 2: NOT strictly before a day-2 signal
+    assert c["regime_past_n"].tolist() == [0, 2, 0]
+    assert np.isnan(c["regime_past_coverage"].iloc[0])
+    assert c["regime_past_coverage"].iloc[1] == 0.5
+    assert np.isnan(c["regime_past_coverage"].iloc[2])
+
+
+def test_decide_vs_base_uses_training_base_rate():
+    pred = pd.DataFrame({"side": ["LONG_SPREAD", "SHORT_SPREAD"], "p_primary": [0.3, 0.3],
+                         "base_rate": [0.25, 0.35], "e_ret": [0.001, 0.001],
+                         "signed_yhat": [0.0, 0.0]})
+    assert rl.decide_vs_base(pred, 0.0)["decision"].tolist() == ["BUY_SPREAD", "NO_TRADE"]
