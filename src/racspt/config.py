@@ -177,6 +177,35 @@ class TradeCfg:
 
 
 @dataclass(frozen=True)
+class ExecutionCfg:
+    """Explicit execution-cost model (Step 5, research/30y branch). OFF by default.
+
+    When ``enabled`` is False (every frozen config), the backtest runs the frozen code path
+    with ``trade.c_leg`` exactly as before. When True, ``trade.c_leg`` and
+    ``trade.c_slip`` are IGNORED by the backtest and replaced by the components below,
+    so nothing is counted twice:
+
+    * per LEG, per SIDE (entry or exit), as a fraction of that leg's notional:
+      ``commission_bp + half_spread_bp + slippage_bp`` (basis points);
+    * with hedge weights ``|w_a| + |w_b| = 1``, one side of a pair trade of weight w
+      costs ``w * (commission + half_spread + slippage) * 1e-4`` and a round trip twice
+      that;
+    * borrow: ``borrow_fee_annual / days_per_year`` per trading day held, on the short
+      leg's notional only;
+    * ``delay_days``: a decision at close t is executed at close t + delay_days, and the
+      price paid is that later close.
+    """
+
+    enabled: bool = False
+    delay_days: int = 1
+    commission_bp: float = 0.5
+    half_spread_bp: float = 2.0
+    slippage_bp: float = 1.0
+    borrow_fee_annual: float = 0.005
+    days_per_year: int = 252
+
+
+@dataclass(frozen=True)
 class PlaceboCfg:
     """Random-abstention placebo (spec Section 7)."""
 
@@ -205,6 +234,7 @@ class Config:
     trade: TradeCfg = field(default_factory=TradeCfg)
     strategies: Tuple[str, ...] = ()
     placebo: PlaceboCfg = field(default_factory=PlaceboCfg)
+    execution: ExecutionCfg = field(default_factory=ExecutionCfg)
     source_path: str = ""      # filled by load_config, copied into results/ for audit
 
 
@@ -248,6 +278,7 @@ _SECTIONS: Dict[str, type] = {
     "regime": RegimeCfg,
     "trade": TradeCfg,
     "placebo": PlaceboCfg,
+    "execution": ExecutionCfg,
 }
 
 

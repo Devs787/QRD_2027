@@ -185,6 +185,12 @@ def backtest_pair(
     ``P_random``. It is drawn by the caller from a seeded generator so the placebo is
     reproducible and so all 200 placebo seeds can reuse one backtest path.
     """
+    if cfg.execution.enabled:   # Step 5 explicit-cost model; frozen configs never enter
+        from .execution import backtest_pair_exec
+        return backtest_pair_exec(forecasts, returns_a, returns_b, beta, spec, cfg,
+                                  pair_name=pair_name, window=window,
+                                  placebo_accept=placebo_accept)
+
     t = cfg.trade
     w_a, w_b = hedge_weights(beta)
     cost = cost_buffer(cfg, beta)
