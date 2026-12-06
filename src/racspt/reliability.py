@@ -146,6 +146,9 @@ def walk_forward_profit(sig: pd.DataFrame, windows: pd.DataFrame, embargo_bdays:
     for _, w in windows.iterrows():
         start, end = pd.Timestamp(w["trade_start"]), pd.Timestamp(w["trade_end"])
         train = sig[sig["date"] < start - pd.offsets.BDay(embargo_bdays)]
+        if cfg.get("train_years"):   # Addendum A: rolling, not expanding, history
+            cutoff = start - pd.offsets.BDay(embargo_bdays)
+            train = train[train["date"] >= cutoff - pd.DateOffset(years=cfg["train_years"])]
         test = sig[(sig["date"] >= start) & (sig["date"] <= end)]
         if len(train) < cfg["min_train"] or test.empty or train["win"].nunique() < 2:
             continue

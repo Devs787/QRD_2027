@@ -95,3 +95,32 @@ selected from this table.
   profit reliability is not achievable with these features.
 - Nothing in this file is changed after the first phase 10–16 result is printed. Any
   later idea is a new, separately dated pre-registration.
+
+---
+
+## Addendum A (2026-12-06, written before ANY phase 10–16 result was printed)
+
+**Question (from the user):** does using 30 years hurt reliability, and would 15 years give a
+more reliable confidence value?
+
+**Fact that frames it:** pair selection, the forecaster and the HMM are always fitted on the
+last 504 trading days, and conformal calibration on the last 126, so no model sees 30 years
+at once. The only component trained on the whole past is the P(profit) model, which uses
+every earlier closed signal.
+
+**Variant 15Y:** identical to the primary profit model, except each window's training signals
+are restricted to the last 15 calendar years before the embargo cutoff
+(`profit.train_years: 15`).
+
+**Evaluation (A1):** both the expanding ("30Y") and the 15Y models are scored on the SAME
+signals: those dated on or after **2011-09-09**, the start of window W26, which is the
+trading-window start nearest to 15 years before the last window end (2026-09-22). The H3a,
+H3b and H4 criteria apply unchanged.
+
+- **A1 passes** if 15Y has a higher Brier skill score than 30Y on that common test set on
+  BOTH V1 and V1p, AND 15Y itself passes H3a. Otherwise the answer is "a shorter history does
+  not make the profit probability more reliable".
+- Reported alongside, without a criterion: C2 coverage and conditional spread restricted to
+  the same last 15 years for every variant.
+
+The test period is fixed here and is not moved after seeing results.

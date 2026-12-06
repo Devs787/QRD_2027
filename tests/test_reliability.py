@@ -56,3 +56,15 @@ def test_profit_walk_forward_is_embargoed_and_learns_signal():
     sc = rl.profit_scores(pred, 5).set_index("model")
     assert sc.loc["p_primary", "bss"] > 0.2          # real signal is found
     assert sc.loc["p_primary", "win_top_q"] > sc.loc["p_primary", "win_bottom_q"]
+
+
+def test_train_years_limits_history():
+    sig = _sig(n=900)
+    d = sig["date"]
+    win = pd.DataFrame({"window": [1], "trade_start": [d.iloc[800]],
+                        "trade_end": [d.iloc[-1]]})
+    full = rl.walk_forward_profit(sig, win, 7, CFG, seed=0)
+    short = rl.walk_forward_profit(sig, win, 7, {**CFG, "train_years": 1}, seed=0)
+    assert full["n_train"].iloc[0] == 793
+    assert short["n_train"].iloc[0] < 300            # ~1 year of business days
+    assert len(full) == len(short)                   # same test signals

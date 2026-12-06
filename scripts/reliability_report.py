@@ -111,6 +111,52 @@ def main() -> None:
                                      and e["mean_net_ret"] > al["mean_net_ret"]),
                         "value": e["mean_net_ret"]})
 
+    # ---------------- Addendum A: 15-year vs expanding history ----------------
+    aa = rc["addendum_a"]
+    print(f"\n===== ADDENDUM A: P(profit) trained on {aa['train_years']}y rolling vs "
+          f"expanding, scored on signals >= {aa['eval_start']} =====")
+    for r in [x for p in rc["pairs"] for x in p]:
+        cfg, fc, ev, win, _ = data[r]
+        ps = rl.pair_stats(Path("results/pairs") / r)
+        sig = rl.build_signals(ev, fc, ps, pc["strategy"], rc["mode"],
+                               cfg["features"]["horizon"])
+        emb = int(cfg["trade"]["max_hold"]) + int(pc["embargo_extra_bdays"])
+        win_a = win[pd.to_datetime(win["trade_start"]) >= aa["eval_start"]]
+        full = pd.read_csv(out / f"h3_predictions_{r}.csv", parse_dates=["date"])
+        full = full[full["date"] >= aa["eval_start"]].drop(columns=["decision"])
+        short = rl.walk_forward_profit(sig, win_a, emb,
+                                       {**pc, "train_years": aa["train_years"]},
+                                       int(cfg["seed"]))
+        assert len(full) == len(short), "30Y and 15Y must score the same signals"
+        d30 = rl.decide(full, pc["p_min"], pc["eret_min"])
+        d15 = rl.decide(short, pc["p_min"], pc["eret_min"])
+        d15.to_csv(out / f"addA_predictions_{r}.csv", index=False)
+        rows = {}
+        for lab, pred, dd in (("30Y_expanding", full, d30),
+                              (f"{aa['train_years']}Y_rolling", short, d15)):
+            sc = rl.profit_scores(pred, rc["n_bins"]).set_index("model").loc["p_primary"]
+            en = rl.decision_table(dd, pc["p_min"]).iloc[0]
+            rows[lab] = {"BSS": sc["bss"], "win_top_q": sc["win_top_q"],
+                         "win_bottom_q": sc["win_bottom_q"], "engine_n": en["n"],
+                         "engine_mean_net_ret": en["mean_net_ret"],
+                         "engine_win_rate": en["win_rate"], "engine_p_value": en["p_value"]}
+        cmp_ = pd.DataFrame(rows)
+        cmp_.to_csv(out / f"addA_compare_{r}.csv")
+        print(f"\n-- {r}: {len(short)} common OOS signals --")
+        print(cmp_.to_string(float_format=F))
+        b30, b15 = cmp_.loc["BSS"].iloc[0], cmp_.loc["BSS"].iloc[1]
+        verdict.append({"hypothesis": "A1 15Y BSS > 30Y BSS", "run": r,
+                        "pass": bool(b15 > b30), "value": b15 - b30})
+        verdict.append({"hypothesis": "A1 15Y passes H3a", "run": r,
+                        "pass": bool(b15 > 0), "value": b15})
+    print("\n-- C2 coverage over the last 15 years only --")
+    for r in runs:
+        fc = data[r][1]
+        ir = rl.interval_reliability(fc[pd.to_datetime(fc["date"]) >= aa["eval_start"]],
+                                     rc["mode"], rc["n_bins"], rc["crash"])
+        print(f"  {r:<18s} coverage {ir['coverage']:.4f}  cond_spread {ir['cond_spread']:.4f}"
+              f"  width {ir['mean_width']:.4f}")
+
     # ---------------- phase 16: comparison ----------------
     cols = ["sharpe", "ann_return", "max_drawdown", "n_trades", "win_rate"]
     comp = pd.concat({r: data[r][4].loc[["A0_zscore", "A3_cp_aci", "A5_racspt"], cols]
@@ -121,7 +167,7 @@ def main() -> None:
     v = pd.DataFrame(verdict); v.to_csv(out / "verdict.csv", index=False)
     print("\n===== PRE-REGISTERED VERDICT =====")
     print(v.to_string(index=False, float_format=F))
-    for h in ["H1", "H3", "H4"]:
+    for h in ["H1", "H3", "H4", "A1"]:
         s = v[v["hypothesis"].str.startswith(h)]
         print(f"  {h}: {'PASS' if s['pass'].all() else 'FAIL'}  "
               f"({int(s['pass'].sum())}/{len(s)} checks)")

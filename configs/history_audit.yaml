@@ -99,3 +99,7 @@ reliability:
       rf: {n_estimators: 300, max_depth: 4, min_samples_leaf: 20}
       hgb: {max_iter: 200, learning_rate: 0.05, max_depth: 3, min_samples_leaf: 20}
     regressor: {max_iter: 200, learning_rate: 0.05, max_depth: 3, min_samples_leaf: 20}
+  # Addendum A (PREREG, 2026-12-06): 15-year rolling training history vs expanding
+  addendum_a:
+    train_years: 15
+    eval_start: "2011-09-09"
