@@ -60,13 +60,18 @@ def main() -> int:
     cfg = fz.cfg
     tickers = manifest["universe"]
 
-    # ---- snapshot (saved once per day, hashed) ---------------------------------------
+    last = ledger.last_date()
+    if last is not None and asof <= last:
+        log.error("REFUSED: %s is not after the last ledger day %s", asof.date(), last.date())
+        return 1
+
+    # ---- snapshot: one numbered file per ATTEMPT (a failed validation can be retried
+    # later, e.g. when the vendor publishes the close; every attempt is kept) -----------
     snap = root / "snapshots"
     snap.mkdir(parents=True, exist_ok=True)
-    sp, si = snap / f"{asof.date()}_prices.csv", snap / f"{asof.date()}_index.csv"
-    if sp.exists():
-        log.error("REFUSED: snapshot for %s already exists", asof.date())
-        return 1
+    n_try = len(list(snap.glob(f"{asof.date()}_a*_prices.csv"))) + 1
+    sp = snap / f"{asof.date()}_a{n_try}_prices.csv"
+    si = snap / f"{asof.date()}_a{n_try}_index.csv"
     if a.prices:
         raw = pd.read_csv(a.prices, index_col=0, parse_dates=True)
         idx_raw = pd.read_csv(a.index, index_col=0, parse_dates=True).iloc[:, 0]
@@ -79,10 +84,11 @@ def main() -> int:
     idx_raw = idx_raw.loc[:asof]
     raw.to_csv(sp)
     idx_raw.to_frame().to_csv(si)
-    log.info("snapshot %s sha %s; index sha %s", sp.name, pp.sha256_path(sp), pp.sha256_path(si))
+    log.info("snapshot attempt %d %s sha %s; index sha %s", n_try, sp.name,
+             pp.sha256_path(sp), pp.sha256_path(si))
 
     panel, index, issues = pp.prepare_snapshot(raw, idx_raw, tickers, cfg.data.ffill_limit)
-    prev_files = sorted(p for p in snap.glob("*_prices.csv") if p.name < sp.name)
+    prev_files = sorted(p for p in snap.glob("*_prices.csv") if p.name[:10] < str(asof.date()))
     prev = None
     if prev_files:
         pr = pd.read_csv(prev_files[-1], index_col=0, parse_dates=True)
