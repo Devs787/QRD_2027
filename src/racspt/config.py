@@ -136,6 +136,12 @@ class ConformalCfg:
     alpha_min: float = 0.02
     alpha_max: float = 0.40
     n_min_regime: int = 30
+    #: Nonconformity score. "abs" = |y - y_hat| (spec 5.5; the frozen default).
+    #: "vol_norm" = |y - y_hat| / sigma_t with sigma_t the trailing spread volatility at
+    #: the forecast origin, and intervals y_hat +- q * sigma_t (normalised / locally
+    #: weighted conformal). Added 2026-12-06 for the exploratory 30-year branch only
+    #: (docs/research_30y/PREREG_phases10-16.md); no frozen config sets it.
+    score: str = "abs"
 
 
 @dataclass(frozen=True)

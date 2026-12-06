@@ -260,9 +260,27 @@ def run_pair_conformal(
     formation = frame.iloc[form_lo:form_hi]
     fitted = fit_pair_model(formation, cfg, use_regime=use_regime, label=label)
 
+    score = getattr(cfg.conformal, "score", "abs")
+    if score not in ("abs", "vol_norm"):
+        raise ValueError(f"conformal.score must be 'abs' or 'vol_norm', got {score!r}")
+    sig_all = frame["spread_volatility"].to_numpy(dtype="float64")
+
+    def scale_at(pos: int) -> float:
+        # 1.0 for "abs" makes every expression below reduce exactly to the frozen code.
+        if score == "abs":
+            return 1.0
+        s = sig_all[pos]
+        return float(s) if np.isfinite(s) and s > 0 else float("nan")
+
     state = ConformalState.from_config(cfg, mode=mode)
+    cal_res = fitted.cal_residuals
+    if score == "vol_norm":
+        # sigma at each calibration row's own origin: trailing data only.
+        cal_sig = frame["spread_volatility"].reindex(fitted.cal_dates).to_numpy("float64")
+        cal_res = np.where((cal_sig > 0) & np.isfinite(cal_sig),
+                           cal_res / cal_sig, np.nan)
     state.seed(
-        fitted.cal_residuals,
+        cal_res,
         regimes=fitted.cal_regimes if mode == "regime_aci" else None,
     )
 
@@ -280,9 +298,12 @@ def run_pair_conformal(
         # 1. release what matured at this close
         for pf in queue.pop_matured(pos):
             y_true = y_all[pf.origin_pos]
-            if np.isfinite(y_true):
+            s0 = scale_at(pf.origin_pos)
+            if np.isfinite(y_true) and np.isfinite(s0):
+                # Residual normalised by the ORIGIN's sigma (s0 = 1 for "abs"); the
+                # coverage flag still uses the interval exactly as it was issued.
                 state.observe(
-                    y_true=float(y_true), y_hat=pf.y_hat,
+                    y_true=float(y_true) / s0, y_hat=pf.y_hat / s0,
                     covered=covered(float(y_true), pf.lower, pf.upper),
                     regime=pf.regime,
                 )
@@ -291,12 +312,20 @@ def run_pair_conformal(
         reg = (None if regime is None or (isinstance(regime, float) and np.isnan(regime))
                else str(regime))
         y_hat = float(y_hat_all[pos])
-        lo, hi, q, group, fb = state.predict_interval(y_hat, regime=reg)
+        s_t = scale_at(pos)
+        if np.isfinite(s_t):
+            lo_n, hi_n, q_n, group, fb = state.predict_interval(y_hat / s_t, regime=reg)
+            q = q_n * s_t
+            lo, hi = (lo_n * s_t, hi_n * s_t) if score == "vol_norm" else (lo_n, hi_n)
+        else:  # no usable sigma: abstain (infinite interval), never guess a scale
+            q, group, fb = float("inf"), "__no_sigma__", False
+            lo, hi = float("-inf"), float("inf")
         # The gate reads the SAME residuals at the decision level alpha_gate. Both are
         # recorded: `lower`/`upper` drive RQ1 coverage, `gate_lower`/`gate_upper` drive
         # the trading decision (spec 5.7, with the two levels separated -- see
         # config.ConformalCfg).
-        q_gate = state.gate_quantile(regime=reg)
+        q_gate = (state.gate_quantile(regime=reg) * s_t if np.isfinite(s_t)
+                  else float("inf"))
         rows.append({
             "date": frame.index[pos], "y_hat": y_hat, "lower": lo, "upper": hi, "q": q,
             "gate_lower": y_hat - q_gate, "gate_upper": y_hat + q_gate, "q_gate": q_gate,

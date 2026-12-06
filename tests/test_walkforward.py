@@ -247,3 +247,28 @@ def test_run_walkforward_refuses_a_partial_set_of_pair_tables(setup):
     tables = {w.idx: pd.DataFrame({"pair": ["A-B"]}) for w in windows[1:]}
     with pytest.raises(ValueError, match=r"no pair table for window\(s\) \[0\]"):
         run_walkforward(cfg, market, tables)
+
+
+def test_vol_norm_interval_scales_with_origin_sigma(setup):
+    """score=vol_norm: half-width / sigma_t equals the normalised quantile q_n."""
+    import dataclasses
+
+    import numpy as np
+
+    cfg, panel, index = setup
+    w = make_windows(panel.index, cfg)[2]
+    frame = _frame(cfg, panel, index, w)
+    base = run_pair_conformal(frame, cfg, w, mode="split")
+    vcfg = dataclasses.replace(cfg, conformal=dataclasses.replace(cfg.conformal,
+                                                                  score="vol_norm"))
+    vn = run_pair_conformal(frame, vcfg, w, mode="split")
+    # point forecasts are untouched by the score
+    assert np.allclose(base["y_hat"], vn["y_hat"])
+    # split mode, first h days: no residual has matured yet, so q_n is constant and the
+    # half-width must be exactly proportional to the day's sigma
+    h = cfg.features.horizon
+    ratio = (vn["q"] / vn["spread_volatility"]).iloc[:h].to_numpy()
+    assert np.allclose(ratio, ratio[0])
+    # the abs interval is constant over the same days: the two scores really differ
+    assert np.allclose(base["q"].iloc[:h], base["q"].iloc[0])
+    assert not np.allclose(vn["q"].iloc[:h], vn["q"].iloc[0])
