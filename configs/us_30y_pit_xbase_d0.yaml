@@ -1,0 +1,64 @@
+# STEP 5 (research/30y branch): us_30y_pit with EXPLICIT execution costs.
+# DIAGNOSTIC: BASE costs with NO delay, to separate the delay effect from the cost effect.
+# Everything except `name` and `execution` is a verbatim copy of configs/us_30y_pit.yaml.
+# Provisional US large-cap assumptions, NOT measured fills. Costs are per
+# side, in bp of the traded leg's notional; trade.c_leg / trade.c_slip are
+# ignored when execution.enabled is true (no double counting).
+# RAC-SPT -- US 1996-2026, 1996-MEMBER SUBSET (EXPLORATORY, research/30y-historical-data).
+# Identical to configs/us_30y.yaml except the ticker list: only the 56 names that
+# (a) were S&P 500 members on 1996-01-02 (fja05680/sp500 membership file) and
+# (b) survive clean_panel over 1996-2026. It removes the "picked today's winners that
+# were small in 1996" part of the bias. It does NOT remove survivorship: these are still
+# only the 1996 members that SURVIVED to 2026 (Yahoo lacks most of the ones that did not).
+# Cache = column subset of the raw us_30y.csv, rows from 1996-05-09 (the first date of the
+# cleaned us_30y panel) so both runs share one window grid. No re-download.
+name: us_30y_pit_xbase_d0
+seed: 42
+# holdout off: the frozen holdout (last 2 windows of 2014-2026) was already consumed
+# in M8, so hiding the tail here would protect nothing.
+holdout: false
+data:
+  start: "1996-01-01"
+  end: "2026-11-30"
+  index: "^GSPC"
+  cache: data/raw/historical_30y/us_30y_pit.csv
+  tickers: [AAPL, ABT, AMAT, AMD, AMGN, AXP, BA, BAC, BMY, C, CAT, CMCSA, COP, COST, CSCO, CVS, CVX, DE, DIS, DUK, EMR, FDX, GD, GE, HD, IBM, INTC, JNJ, JPM, KO, LLY, LMT, LOW, MCD, MDT, MMM, MO, MRK, MS, MSFT, MU, NEE, ORCL, PEP, PFE, PG, SO, T, TXN, UNH, UNP, USB, VZ, WFC, WMT, XOM]
+  max_missing_frac: 0.02
+  ffill_limit: 3
+windows: {formation_days: 504, trading_days: 126, step_days: 126, holdout_windows: 2}
+pairs: {K: 10, min_corr: 0.3, pvalue_max: 0.05, use_bh: false, half_life_range: [2, 60],
+        beta_cv_max: 0.30, beta_blocks: 4}
+# horizon: BACK to the spec's 5 (2026-12-02). It was briefly raised to 21 because that
+# horizon carries ~8x more forecastable signal (OOS R2 0.0051 vs 0.0006), which was worth
+# doing while the gate was still the headline. M5 returned NO-GO on 2,285 events, so the
+# paper now leads with calibration -- and h=21 HURTS calibration badly, because ACI
+# feedback is delayed h steps and so adapts ~4x more slowly:
+#     coverage error   h=5: -2.1pp (India) / -2.6pp (US)
+#                     h=21: -6.5pp        / -8.1pp
+# h=21 moves to the RQ4 sensitivity grid, where it carries a real finding: the horizon
+# that maximises forecastability is not the horizon that maximises calibration.
+features: {z_window: 20, horizon: 5}
+# ols_z: two parameters, E[s_(t+h) - s_t] = a + b*z_t, the ML forecast under the OU
+# model pair selection already assumes. The spec's RandomForest emits predictions with
+# var(y_hat)/var(y) ~ 0.55 and ZERO correlation to the target (OOS R2 = -0.55): with 336
+# training rows it cannot express a signal worth R2 = 0.005 without burying it in
+# forecast variance. RF and ridge remain the RQ4 alternatives.
+# shrink: rescale by cov(y,y_hat)/var(y_hat) estimated on the calibration block
+# (formation rows the model was not fitted on - no look-ahead).
+model: {type: ols_z, shrink: true, n_estimators: 250, max_depth: 6, min_samples_leaf: 5, max_features: 0.8}
+# alpha = calibration level (RQ1/RQ3, unchanged at 0.10).
+# alpha_gate = decision level used by the trading rule; see config.py.
+conformal: {alpha: 0.10, alpha_gate: 0.50, cal_window: 126, gamma: 0.01, alpha_min: 0.02, alpha_max: 0.40,
+            n_min_regime: 30}
+# sticky_prior: see config.py. 0.0 reproduces spec 5.6's uniform prior,
+# which yields labels switching on 43-46% of days. Swept in RQ4.
+regime: {n_states: 3, vol_window: 20, n_iter: 200, sticky_prior: 100.0,
+         risk_multiplier: {bull: 1.0, sideways: 1.0, bear: 0.5}}
+trade: {z_entry: 2.0, z_exit: 0.5, z_stop: 4.0, max_hold: 5, c_leg: 0.0005, c_slip: 0.0002}
+strategies: [A0_zscore, A1_ml_point, A2_cp_split, A3_cp_aci, P_random, A4_cp_aci_sized, A5_racspt]
+placebo: {n_seeds: 200}
+
+# per side = commission + half_spread + slippage; round trip = 2 x per side
+# borrow: annual fee on the SHORT leg's notional, charged per trading day held
+execution: {enabled: true, delay_days: 0, commission_bp: 0.5, half_spread_bp: 2.0, slippage_bp: 1.0,
+            borrow_fee_annual: 0.005, days_per_year: 252}

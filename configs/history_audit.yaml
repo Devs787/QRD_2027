@@ -112,3 +112,11 @@ addendum_b:
 # --- figures (scripts/make_30y_figures.py) ---
 figures_30y:
   calibration_bins: 10          # equal-count bins in the reliability diagrams
+# --- Step 5: explicit execution costs (scripts/cost_sensitivity.py) ---
+# Scenario configs: configs/<universe>_x<scenario>.yaml. Frozen baselines are read from
+# results/<universe>/ and never written. Outputs are versioned: bump out_dir, never overwrite.
+step5_costs:
+  universes: [us_30y, us_30y_pit]
+  scenarios: [xslip, xlo, xbase, xhi]
+  out_dir: results/research_30y/step5_costs_v1
+  n_boot: 2000                  # bootstrap draws for the accepted-vs-rejected CI
