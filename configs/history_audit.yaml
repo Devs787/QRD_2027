@@ -68,3 +68,34 @@ confidence_analysis:
     calibrations: [none, isotonic]
     cv_splits: 3                # TimeSeriesSplit folds for isotonic (past data only)
     threshold: 0.5              # trade only if P(net profit) > 0.5
+# --- phases 10-16 (scripts/reliability_report.py) ---
+# Pre-registered in docs/research_30y/PREREG_phases10-16.md. Hyper-parameters below were
+# fixed 2026-12-06 before any phase 10-16 result was produced; they are library defaults
+# or conservative small-data settings, and are NOT tuned.
+reliability:
+  baseline: us_30y               # V0, for H1b
+  pairs:                         # H1/H3/H4 must hold on both members of each pair
+    - [us_30y_vn, us_30y_pit_vn]
+  forecaster_runs: [us_30y_vn, us_30y_vn_ridge, us_30y_vn_rf]   # H2 comparison
+  mode: aci
+  n_bins: 5
+  crash: ["2020-02-19", "2020-03-23"]
+  h1_coverage_band: [0.885, 0.915]
+  h1_spread_ratio_max: 0.5
+  h2_p_max: 0.05
+  h4_p_max: 0.05
+  profit:
+    strategy: A3_cp_aci
+    embargo_extra_bdays: 2
+    min_train: 300
+    val_frac: 0.3
+    cv_splits: 3
+    fallback_model: lr_sigmoid   # used only if a window is too small for nested selection
+    p_min: 0.5
+    eret_min: 0.0
+    per_pair_min: 20
+    models:
+      lr: {C: 1.0}
+      rf: {n_estimators: 300, max_depth: 4, min_samples_leaf: 20}
+      hgb: {max_iter: 200, learning_rate: 0.05, max_depth: 3, min_samples_leaf: 20}
+    regressor: {max_iter: 200, learning_rate: 0.05, max_depth: 3, min_samples_leaf: 20}
