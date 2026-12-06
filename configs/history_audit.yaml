@@ -50,3 +50,21 @@ confidence_report:
     "2022_bear":           ["2022-01-03", "2022-10-12"]
   # Which walk-forward strategy's gate to score for selection value.
   gate_strategy: A3_cp_aci
+# --- phases 6-9 (scripts/confidence_analysis.py) ---
+# Fixed 2026-12-06 BEFORE looking at any phase 6-9 output. Not to be tuned on results.
+confidence_analysis:
+  strategy: A3_cp_aci           # whose gate decisions are investigated
+  mode: aci                     # C2 forecasts used for interval / alpha_t features
+  n_bins: 5                     # quintiles for every binned table
+  scale_grid: [0.5, 0.75, 1.0, 1.25, 1.5, 2.0]
+  crash_window: ["2020-01-02", "2020-06-30"]
+  vol_window: 20                # same as configs/us.yaml regime.vol_window
+  pop:
+    # embargo = max_hold (read from the run config) + this many business days, so the
+    # counterfactual trade of every training signal has closed before the test window.
+    embargo_extra_bdays: 2
+    min_train: 300              # fewer closed signals -> no prediction for that window
+    C: 1.0                      # sklearn default; NOT tuned
+    calibrations: [none, isotonic]
+    cv_splits: 3                # TimeSeriesSplit folds for isotonic (past data only)
+    threshold: 0.5              # trade only if P(net profit) > 0.5
