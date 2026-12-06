@@ -43,3 +43,22 @@ For every signal: the 90% interval (honest, ≈ 89.4% historical coverage), and
 P(profit) ≈ the base rate (~0.50–0.51). That probability is **not** more informative than the
 base rate. Per the pre-registration, the decision is **NO_TRADE** for every signal
 (`confidence_card_us_30y_vn.csv`).
+
+## Addendum B results (A5 signals, C3 Regime-ACI features, V0 runs)
+
+| | 69 names | 56 names | Result |
+|---|---|---|---|
+| B1 L1 meaningful profit (BSS > 0, top > bottom) | BSS −0.0030 | BSS −0.0027, top = bottom | **FAIL** |
+| B2 L1 engine profitable | +0.18%, p 0.075 | −0.15%, p 0.81 | **FAIL** |
+| B1 L2 convergence | BSS +0.0038, top 27.3% vs bottom 19.6% | BSS +0.0010, 30.8% vs 19.1% | **PASS** |
+| B2 L2 engine profitable | +0.05%, p 0.33 | −0.10%, p 0.81 | **FAIL** |
+
+- **Convergence is the one predictable outcome.** Signals ranked in the top quintile converge
+  8–12 percentage points more often than the bottom quintile. The skill is small: Brier skill
+  scores are only +0.004 and +0.001.
+- **Predicting convergence does not make money.** The trades selected by the L2 engine are not
+  profitable after costs on either universe.
+- **Regime-ACI (C3) confidence:** the past-only coverage in each regime is 0.885–0.894 on both
+  universes (n ≈ 13k–19k matured forecasts). C3 intervals are honest per regime.
+- Final decision per the pre-registration: **NO_TRADE** for every signal
+  (`results/research_30y/addendum_b/regime_aci_confidence_card_*.csv`).
