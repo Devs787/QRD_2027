@@ -537,6 +537,12 @@ def check_manifest(manifest: dict, paper_cfg_path: Path, src_dir: Path) -> List[
         bad.append("strategy config changed since freeze")
     if code_sha(src_dir) != manifest["code_sha"]:
         bad.append("library code (src/racspt) changed since freeze")
+    root = Path(pc["ledger_dir"])
+    for f, key in (("profit_models.joblib", "profit_models_sha"),
+                   ("regime_prior.csv", "regime_prior_sha")):
+        if key in manifest and (not (root / f).exists()
+                                or sha256_path(root / f) != manifest[key]):
+            bad.append(f"frozen artefact {f} missing or changed since freeze")
     return bad
 
 

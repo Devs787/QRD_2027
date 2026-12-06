@@ -157,7 +157,7 @@ def test_manifest_check_detects_changes(tmp_path):
     strat = tmp_path / "s.yaml"
     strat.write_text("a: 1\n")
     pcfg = tmp_path / "p.yaml"
-    pcfg.write_text(f"strategy_config: {strat}\n")
+    pcfg.write_text(f"strategy_config: {strat}\nledger_dir: {tmp_path / 'led'}\n")
     man = {"paper_config_sha": pp.sha256_path(pcfg), "strategy_config_sha": pp.sha256_path(strat),
            "code_sha": pp.code_sha(src)}
     assert pp.check_manifest(man, pcfg, src) == []
@@ -165,6 +165,11 @@ def test_manifest_check_detects_changes(tmp_path):
     strat.write_text("a: 2\n")
     bad = pp.check_manifest(man, pcfg, src)
     assert len(bad) == 2
+    (tmp_path / "led").mkdir()
+    (tmp_path / "led/regime_prior.csv").write_text("regime,n,n_covered\n")
+    man["regime_prior_sha"] = pp.sha256_path(tmp_path / "led/regime_prior.csv")
+    (tmp_path / "led/regime_prior.csv").write_text("regime,n,n_covered\nbull,1,1\n")
+    assert any("artefact" in b for b in pp.check_manifest(man, pcfg, src))
     pp.write_manifest(tmp_path / "led/MANIFEST.json", man)
     with pytest.raises(pp.LedgerError):
         pp.write_manifest(tmp_path / "led/MANIFEST.json", man)

@@ -71,6 +71,8 @@ def main() -> int:
         "profit_base_rate": art["base_rate"],
         "note": "P(profit) is informational only: not better than base rate (H3a/H4/B2).",
     }
+    (root / "profit_models.joblib").chmod(0o444)
+    (root / "regime_prior.csv").chmod(0o444)
     pp.write_manifest(root / "MANIFEST.json", manifest)
     print(f"frozen {pc['version']}: commit {commit[:10]}, {len(tickers)} tickers, "
           f"P(profit) model {art['chosen_model']} on {art['n_train']} signals "
