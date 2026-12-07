@@ -124,6 +124,25 @@ def test_one_day_delay_shifts_entry_and_first_return():
     assert set(tr["decision_date"]) <= set(acc["date"])
 
 
+@pytest.mark.parametrize("delay", [1, 2, 3])
+def test_every_fill_is_exactly_delay_closes_after_decision(delay):
+    """Regression (2026-12-07): with delay >= 2 a late signal was clipped onto the last
+    day and closed at once, charging a round trip with no exposure."""
+    cfg = _cfg(enabled=True, delay_days=delay)
+    fc, ra, rb = _data(0)
+    n = len(fc)
+    for k in range(1, delay + 2):            # a fresh crossing k days before the window end
+        f = fc.copy()
+        f["zscore"] = 0.0
+        f.iloc[n - k - 1:, f.columns.get_loc("zscore")] = -3.0
+        tr = backtest_pair(f, ra, rb, BETA, STRATEGIES["A0_zscore"], cfg).trades
+        cal = f.index
+        for _, t in tr.iterrows():
+            assert cal.get_loc(t["entry_date"]) == cal.get_loc(t["decision_date"]) + delay
+        # a fill that would land beyond the window must not become a trade
+        assert len(tr) == (1 if k > delay else 0)
+
+
 def test_counterfactual_delay_zero_matches_frozen():
     cfg = load_config("configs/synthetic.yaml")
     fc, ra, rb = _data()

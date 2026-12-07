@@ -205,7 +205,14 @@ def backtest_pair_exec(forecasts: pd.DataFrame, returns_a: pd.Series, returns_b:
             close_trade(i, pend_exit[1] if pend_exit else "window_end", zi)
 
         # 4. z-signal events (same universe as the frozen backtest)
-        if crossing[i] and i < n - 1:
+        # A signal is tradable only if its fill (close i + d) comes BEFORE the window's last
+        # close, where every position is flattened; for d = 0 this is the frozen
+        # "i < n - 1" rule. Bug fixed 2026-12-07: with d >= 1 a signal on day n-1-d was
+        # filled on the last close and closed there at once, booking a round-trip cost for
+        # a trade with no exposure (and with d >= 2 the fill was also clipped onto that day).
+        # Found by audit_costs on the India/US d=2 run; results/audit_india_us/costs_v1 and
+        # results/research_30y/step5_costs_v1 predate the fix.
+        if crossing[i] and i < n - 1 - d:
             n_signals += 1
             want = LONG if zi <= -t.z_entry else -LONG
             cf = counterfactual_exec(want, i, ra, rb, z, w_a, w_b, cfg)
@@ -248,7 +255,7 @@ def backtest_pair_exec(forecasts: pd.DataFrame, returns_a: pd.Series, returns_b:
                     daily[i] -= c
                     trade_pnl, trade_cost, trade_borrow = -c, c, 0.0
                 else:
-                    pend_entry = (min(i + d, n - 1), side, w, zi)
+                    pend_entry = (i + d, side, w, zi)
 
     return PairBacktestResult(
         daily_returns=pd.Series(daily, index=dates, name=f"{pair_name}:{spec.key}"),
