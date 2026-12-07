@@ -1,0 +1,451 @@
+% RAC-SPT: IEEE conference draft. Compile on Overleaf (IEEEtran is built in) or with
+%   pdflatex rac_spt_ieee && bibtex-free (references are inline) && pdflatex rac_spt_ieee
+% Figures are read from ../figures/ ; copy that folder next to this file on Overleaf.
+% Every number in this file comes from a CSV named in the comment beside it.
+% REFERENCES CHECKED 2026-12-07: all six arXiv entries (titles, authors, years) against
+% their arxiv.org abstract pages; Kaya & Nguyen (PMLR 266) and Kato confirmed earlier
+% (paper/prior_art.md). The journal/book entries are standard citations whose volume and
+% page numbers were not re-fetched: confirm them in IEEE Xplore / the publisher's site,
+% and re-check the novelty sentence in a real database search, before submission.
+\documentclass[conference]{IEEEtran}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{url}
+\usepackage{xcolor}
+\graphicspath{{../figures/}{figures/}}
+\newcommand{\AUDIT}[1]{\textcolor{red}{[#1]}}
+
+\begin{document}
+
+\title{Regime-Aware Conformal Gating for Statistical Pairs Trading:\\
+A Pre-Registered Walk-Forward Comparison of Indian and US Equities}
+
+\author{\IEEEauthorblockN{Author Name}
+\IEEEauthorblockA{Affiliation\\ Email}}
+
+\maketitle
+
+\begin{abstract}
+Pairs trading earns small mean-reversion profits that transaction costs can erase. We
+study whether conformal prediction intervals can act as a cost-aware \emph{trade gate}:
+enter a cointegrated pair only when the whole calibrated interval of the forecast spread
+change clears the round-trip cost. We compare split, adaptive (ACI) and
+regime-conditional adaptive conformal intervals, with regimes from a filtered hidden
+Markov model, against a z-score baseline, a point-forecast rule and a random-abstention
+placebo matched on trade frequency. The protocol was pre-registered and run walk-forward
+(504-day formation, 126-day trading windows, sealed one-year hold-out) on 79 NSE and 95
+NYSE/NASDAQ large caps over 2016--2026 with identical rules in both markets. Conformal
+coverage is close to nominal in both markets (0.892 India, 0.889 US at 90\%). The
+z-score baseline loses money after costs in both markets although it is profitable
+before costs, India more so (+17.1\% vs +6.1\% gross). Gated strategies trade about 30--40
+times in ten years and are slightly positive in India (Sharpe 0.28--0.40) and near zero in
+the US, but no gate beats its placebo at the 95th percentile, every selection-effect
+confidence interval includes zero, and the hold-out contains only 0--3 gated trades.
+Under explicit costs (fees and taxes, half-spread, slippage, borrow) and a one-day
+execution delay the US gate turns negative (Sharpe $-0.26$) while the Indian gate stays
+slightly positive (0.33) only if shorts are executed through stock futures; only 6--11\%
+of selected pairs remain cointegrated out of sample. We
+therefore report a negative result: well-calibrated intervals do not, on this evidence,
+produce a tradable edge in either market.
+\end{abstract}
+
+\begin{IEEEkeywords}
+pairs trading, statistical arbitrage, cointegration, conformal prediction, adaptive
+conformal inference, hidden Markov model, transaction costs, emerging markets
+\end{IEEEkeywords}
+
+%=========================================================================================
+\section{Introduction}
+Pairs trading buys one security and sells a related one when their price relationship
+departs from its historical norm, betting on reversion \cite{gatev2006,vidyamurthy2004}.
+Its gross edge per trade is small, so the decision that matters is often not
+\emph{whether} a spread is stretched but whether the expected reversion is large enough to
+pay for the round trip. A point forecast cannot answer that question safely, because it
+carries no statement of its own reliability.
+
+Conformal prediction \cite{vovk2005,angelopoulos2023} wraps any forecaster in an interval
+with a finite-sample coverage guarantee under exchangeability, and adaptive conformal
+inference (ACI) \cite{gibbs2021} keeps long-run coverage near target when the data
+distribution shifts. A natural use is a gate: trade only when even the pessimistic end of
+the interval clears the cost. That rule is known for single-asset trading with a zero
+threshold \cite{lekeufack2023}; interval-width position sizing has been tested and found
+not to add economic value \cite{ryan2026}.
+
+\textbf{Research questions.}
+RQ1: Are the intervals calibrated on pair spreads, overall and per market regime?
+RQ2: Does a cost-aware conformal gate select better trades than all z-signals, and than a
+random gate with the same trade rate?
+RQ3: Does regime-conditional calibration improve coverage or trading over pooled ACI?
+RQ4: How sensitive are the conclusions to costs, execution timing and design parameters?
+RQ5: Do the answers differ between an emerging (India) and a developed (US) market under
+one identical protocol?
+
+\textbf{Contributions.}
+(i) We apply the conformal gate to cointegrated pair spreads with an economically derived
+threshold, the round-trip cost buffer $C=(2c+c_s)(1+|\beta|)$;
+(ii) we calibrate it with regime-conditional (Mondrian) ACI using filtered HMM regimes;
+(iii) we evaluate it against a trade-rate-matched random-abstention placebo;
+(iv) we run one pre-registered protocol on Indian and US equities, with a sealed hold-out,
+an explicit-cost and execution-delay audit, and dependence-robust inference; and
+(v) we report the outcome, which is negative, together with all code, configurations and
+data checksums.
+
+%=========================================================================================
+\section{Related Work}
+Distance and cointegration approaches to pairs selection are established
+\cite{gatev2006,vidyamurthy2004,engle1987}; surveys document that profitability has
+declined and is sensitive to costs \cite{do2010,krauss2017}. Statistical-arbitrage
+residual models \cite{avellaneda2010} motivate mean-reversion forecasts of the spread.
+Conformal prediction gives distribution-free intervals \cite{vovk2005,angelopoulos2023};
+ACI \cite{gibbs2021} adapts the miscoverage level online. In finance, conformal sets have
+been used for stock selection \cite{kaya2025} and portfolio choice \cite{kato2024}; a
+conformal decision rule that abstains when the interval contains zero appears in
+\cite{lekeufack2023}; interval-width sizing was evaluated in a pre-registered study and
+did not beat naive leverage \cite{ryan2026}. Abstention breaks the exchangeability that
+split-conformal validity relies on \cite{selective2026}, so coverage on accepted trades is
+not guaranteed; we report it empirically. Regime switching follows \cite{hamilton1989}.
+For inference on dependent returns we use block bootstrap \cite{kunsch1989}, HAC standard
+errors \cite{newey1987} and multiple-testing control \cite{holm1979}, and we note the
+Sharpe-ratio estimation issues in \cite{lo2002}.
+
+%=========================================================================================
+\section{Method}
+
+\subsection{Pair selection (formation window)}
+For stocks $A,B$ with log prices $p^A_t,p^B_t$ over a formation window of $F=504$ days,
+the hedge ratio $\beta$ and intercept $\alpha$ come from OLS of $p^A$ on $p^B$. A pair is
+eligible if (a) the correlation of daily returns is $\ge 0.3$; (b) the Engle--Granger test
+\cite{engle1987} rejects no cointegration at $p\le 0.05$; (c) the spread half-life lies in
+$[2,60]$ days; (d) $\beta>0$ and its coefficient of variation across four sub-blocks is
+$\le 0.30$. Eligible pairs are ranked by $p$-value (ties by correlation) and taken
+greedily without reusing a stock, up to $K=10$.
+
+\subsection{Spread, signal and forecast}
+The spread is $s_t=p^A_t-\beta p^B_t$ and the signal is
+$z_t=(s_t-\bar s_t^{(20)})/\hat\sigma_t^{(20)}$ over a trailing 20-day window. The target
+is the $h=5$-day spread change $y_t=s_{t+h}-s_t$, forecast by
+\begin{equation}
+\hat y_t = \kappa\,(a+b\,z_t),
+\end{equation}
+with $(a,b)$ fitted by OLS on formation rows and the shrinkage factor
+$\kappa=\widehat{\mathrm{cov}}(y,\hat y)/\widehat{\mathrm{var}}(\hat y)$ estimated on a held-back
+calibration block of formation rows.
+
+\subsection{Conformal intervals}
+With absolute residual scores $R_i=|y_i-\hat y_i|$ on a calibration set of size $n$ and
+miscoverage $\alpha$, the split interval is $[\hat y_t-q,\hat y_t+q]$ with
+$q$ the $\lceil(1-\alpha)(n+1)\rceil$-th smallest score ($q=\infty$ if $n$ is too small).
+ACI \cite{gibbs2021} updates the level online,
+\begin{equation}
+\alpha_{t+1}=\mathrm{clip}\big(\alpha_t+\gamma(\alpha-\mathrm{err}_t),\,\alpha_{\min},\alpha_{\max}\big),
+\end{equation}
+where $\mathrm{err}_t$ is the miss indicator of a forecast whose target has
+\emph{matured}, i.e.\ is known only $h$ days after the forecast (no look-ahead).
+Regime-ACI keeps a separate $\alpha_t^{(g)}$ and calibration set per regime $g$, falling
+back to the pooled set when a regime has fewer than 30 residuals. Settings: $\alpha=0.10$
+for calibration, $\gamma=0.01$, $[\alpha_{\min},\alpha_{\max}]=[0.02,0.40]$, rolling
+calibration window 126.
+
+\subsection{Market regimes}
+A three-state Gaussian HMM \cite{hamilton1989} is fitted on the formation window to
+$o_t=[\Delta\ln I_t,\ \ln\hat\sigma^{(20)}_t]$ of the market index ($^\wedge$NSEI,
+$^\wedge$GSPC), with a sticky Dirichlet prior on the transition matrix. Each trading day
+is labelled by the argmax of the \emph{filtered} probability $P(g_t\mid o_{1:t})$ from the
+forward recursion; smoothed or Viterbi paths, which use future data, are never used.
+States are named bull, sideways, bear by mean return.
+
+\subsection{Decision rule and sizing}
+With a per-side cost $c$ per unit of gross exposure (a round trip costs $2c$) and a
+slippage allowance $c_s$, the buffer in spread units is
+\begin{equation}
+C=(2c+c_s)(1+|\beta|),
+\end{equation}
+because hedge weights $w_A=1/(1+|\beta|)$, $w_B=-\beta/(1+|\beta|)$ make the pair return
+$\approx\Delta s/(1+|\beta|)$. With a decision interval $[L_t,U_t]$ at level
+$\alpha_{\text{gate}}=0.5$, a flat pair opens
+\begin{equation}
+\text{LONG if } z_t\le-2 \wedge L_t>C,\qquad \text{SHORT if } z_t\ge 2 \wedge U_t<-C,
+\end{equation}
+and otherwise stays flat. Positions exit when $|z_t|\le0.5$, at a stop $|z_t|\ge4$, or
+after 5 days. A4 sizes by $w_t=1/(1+u_t)$ with
+$u_t=(U_t-L_t)/(2\hat\sigma_{\Delta s}\sqrt h)$; A5 multiplies by $r(g_t)$, 1 in bull and
+sideways and 0.5 in bear, fixed a priori.
+
+\subsection{Strategies}
+A0 z-score (enter on $|z|\ge2$); A1 point forecast ($\hat y$ beyond $\pm C$); A2 split
+gate; A3 ACI gate; P a random gate accepting z-signals at A3's rate (200 seeds); A4 A3 with
+sizing; A5 RAC-SPT (Regime-ACI gate, sizing, regime multiplier).
+
+\begin{algorithm}[t]
+\caption{RAC-SPT walk-forward (one window)}\label{alg:racspt}
+\begin{algorithmic}[1]
+\Require prices $P$, index $I$, window $(F,T)$, settings $\Theta$
+\State $\mathcal{P}\gets$ \Call{SelectPairs}{$P_F$} \Comment{coint., half-life, $\beta$ stability}
+\State HMM $\gets$ \Call{Fit}{$o(I_F)$};\ for each pair fit $(a,b,\kappa)$ on $F$
+\For{each day $t\in T$}
+  \State $g_t\gets\arg\max_g P(g\mid o_{1:t})$ \Comment{filtered only}
+  \For{each pair $\in\mathcal{P}$}
+    \State update $\alpha_t^{(g)}$ with residuals whose target matured by $t$
+    \State $[L_t,U_t]\gets\hat y_t\pm q_t^{(g)}$;\ $C\gets(2c+c_s)(1+|\beta|)$
+    \If{flat and ($z_t\le-2\wedge L_t>C$ or $z_t\ge2\wedge U_t<-C$)}
+      \State open with weight $w_t r(g_t)$ at the close of day $t+d$
+    \ElsIf{open and ($|z_t|\le0.5$ or $|z_t|\ge4$ or held $=5$)}
+      \State close
+    \EndIf
+  \EndFor
+  \State $R_t\gets\frac1K\sum_{p}r_{p,t}$ net of costs
+\EndFor
+\end{algorithmic}
+\end{algorithm}
+
+%=========================================================================================
+\section{Experimental Setup}
+\textbf{Data.} Daily split- and dividend-adjusted closes from Yahoo Finance
+(\texttt{yfinance}, \texttt{auto\_adjust=True}), 2014-01-02 to 2026-11-27. India: 79
+current NIFTY~100 constituents (NSE); US: 95 current S\&P~100 constituents (62 NYSE, 33
+NASDAQ). Stocks with $<98\%$ of trading days are dropped (none were); gaps up to 3 days are
+forward-filled; panel and index share one calendar.
+
+\textbf{Protocol.} Walk-forward with formation 504 and trading 126 days, step 126:
+20 windows (India) and 21 (US); the first trade day is 2016-05-25 (India) and 2016-04-29
+(US). The last two windows (India from 2025-07-29, US from 2025-11-05) were sealed until
+the method was frozen (tag \texttt{v1.0-frozen}) and run once.
+
+\textbf{Costs and capital.} Frozen runs charge $c=10$ bp (India) and 5 bp (US) per side
+per unit gross weight; capital is split into $K=10$ equal slots, idle slots earn 0.
+Portfolio return $R_t=\frac1K\sum_p r_{p,t}$.
+
+\textbf{Metrics.} Cumulative return $\prod(1+R_t)-1$, CAGR, annualised volatility
+$\sigma\sqrt{252}$, Sharpe $=\bar R/\hat\sigma\cdot\sqrt{252}$ with a zero risk-free rate
+(the long--short book is self-financing; collateral interest is ignored for both
+markets), maximum drawdown, Calmar $=$ CAGR/MDD, win rate, profit factor, total costs.
+Coverage is PICP at 90\%.
+
+\textbf{Inference.} Sharpe confidence intervals by moving-block bootstrap of daily returns
+(blocks of 21 and 63 days); Newey--West $t$-statistics (lag 10) with Holm correction
+across strategies and markets; the gate-selection effect (mean counterfactual net return
+of accepted minus rejected z-signals) with a bootstrap that resamples whole walk-forward
+windows, because trades in a window share pairs and a fitted model; placebo percentile of
+A3 among 200 random gates.
+
+%=========================================================================================
+\section{Results}
+
+\subsection{Calibration (RQ1, RQ3)}
+Pooled ACI coverage at the 90\% level is 0.892 (India) and 0.889 (US); split coverage
+0.887 (India) and 0.883 (US); Regime-ACI 0.887 and 0.883. Per regime, ACI coverage
+stays within 0.882--0.897 and is lowest in sideways markets in both countries. The ACI
+level $\alpha_t$ moves within 0.04--0.15 (5th--95th percentile) around 0.10; mean
+interval width is largest in sideways regimes (India 0.17 vs 0.14 in bull). Regime-ACI
+occasionally returns an infinite interval when a regime has too few calibration
+residuals; such days cannot trade (analysis\_v2/aci\_alpha\_width.csv).
+
+\subsection{Trading performance (RQ2, RQ5)}
+Table~\ref{tab:perf} reports the full out-of-sample period. A0 is profitable before costs
+in both markets (India +17.1\%, US +6.1\% summed) and loses after costs (India $-3.0\%$,
+US $-6.8\%$ cumulative): costs of 19.8\% and 12.5\% exceed the gross edge. The gated
+strategies trade 29--38 times in ten years. India's A3/A4/A5 have Sharpe 0.28/0.40/0.36 and
+profit factors 1.5--2.2; the US equivalents are 0.12/0.06/$-0.17$.
+
+\begin{table}[t]
+\caption{Full period, net of costs (results/report/india\_vs\_us\_v2/metrics.csv)}
+\label{tab:perf}
+\centering\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{tabular}{llrrrrrrr}
+\toprule
+ & Mkt & Cum.\% & CAGR\% & Vol\% & SR & MDD\% & Trd & PF\\
+\midrule
+A0 & IN & $-3.02$ & $-0.27$ & 2.72 & $-0.10$ & 7.20 & 991 & 0.97\\
+A0 & US & $-6.75$ & $-0.61$ & 3.13 & $-0.20$ & 12.53 & 1253 & 0.93\\
+A1 & IN & 1.32 & 0.16 & 2.32 & 0.07 & 7.81 & 651 & 1.03\\
+A1 & US & 3.88 & 0.38 & 2.00 & 0.19 & 3.53 & 788 & 1.07\\
+A3 & IN & 1.14 & 0.11 & 0.40 & 0.28 & 1.25 & 37 & 1.53\\
+A3 & US & 0.44 & 0.04 & 0.37 & 0.12 & 1.01 & 38 & 1.19\\
+P & IN & $-0.40$ & $-0.04$ & 0.40 & $-0.10$ & 1.68 & 34 & 0.81\\
+P & US & $-0.25$ & $-0.02$ & 0.41 & $-0.06$ & 1.43 & 39 & 0.91\\
+A4 & IN & 0.67 & 0.07 & 0.17 & 0.40 & 0.47 & 37 & 1.82\\
+A4 & US & 0.10 & 0.01 & 0.16 & 0.06 & 0.41 & 38 & 1.10\\
+A5 & IN & 0.61 & 0.06 & 0.17 & 0.36 & 0.30 & 29 & 2.20\\
+A5 & US & $-0.24$ & $-0.02$ & 0.13 & $-0.17$ & 0.51 & 34 & 0.74\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{compare/equity_india_vs_us.png}
+\caption{Cumulative net return of A0, A3 and A5; shaded: sealed hold-out.}
+\label{fig:equity}
+\end{figure}
+
+\subsection{Is the gate better than chance? (RQ2)}
+The gate-selection effect is positive but not significant: India $+0.0039$ (95\% CI
+$-0.0031$ to $+0.0105$), US $+0.0016$ ($-0.0045$ to $+0.0070$). A3 ranks at the 89th
+(India) and 61st (US) percentile of its placebo. Every 21-day block-bootstrap Sharpe CI
+contains zero (e.g.\ India A5 0.36, CI $[-0.19,0.84]$; US A3 0.12, CI $[-0.40,0.72]$);
+Newey--West $p$-values after Holm correction are 1.0 for every strategy. The India$-$US
+Sharpe difference for A5 is 0.53 (CI $[-0.25,1.29]$, $p=0.087$).
+
+\subsection{Pair selection and stability}
+Across windows, 19{,}765 (India) and 48{,}384 (US) cointegration tests yield 1{,}638 and
+3{,}202 rejections at 5\%, against 988 and 2{,}419 expected by chance; only 15 and 7
+survive Benjamini--Hochberg control. Of the 163 and 206 selected pairs, only 11.0\% and
+6.3\% are still cointegrated ($p\le0.05$) in the following trading window, and 16.7\% and
+11.6\% are re-selected. Median $\beta$ is 0.87 and 0.98, median $\beta$-CV 0.22, median
+half-life 11.6 days in both markets. Most selected pairs are therefore likely spurious,
+which is the most direct explanation for the absence of a reliable edge.
+
+\subsection{Hold-out}
+The hold-out contains 0--3 gated trades per market (India A3: 3, A5: 2; US A3: 0, A5: 1),
+so it can neither confirm nor reject the development results.
+
+\subsection{Execution and cost audit (RQ4)}
+Table~\ref{tab:cost} re-runs both markets with explicit per-side costs and a fill
+delay $d$ (decision at close $t$, fill at close $t+d$). India is assumed to short through
+single-stock futures (overnight cash shorts are not generally available); \emph{xcash}
+uses cash delivery plus securities lending instead. Base costs are 7~bp/side in India and
+3.5~bp in the US, with borrow 0.5\%/yr. 81 of 81 audit checks pass, and the
+slippage-only arm reproduces every frozen trade. The audit found and fixed one bug: with
+$d\ge1$ a late signal was filled at the window's last close and closed at once, charging
+a round trip without exposure (13 India / 25 US trades at $d=2$). It also found that the
+frozen gate buffer includes slippage that the frozen returns never deduct. Gated US
+strategies are negative under every realistic scenario; India's A3 stays positive under
+the futures route but not under cash delivery. No positive Sharpe is significant; the
+only Holm-significant result is India A0 under cash delivery ($-0.79$, $p=0.009$).
+
+\begin{table}[t]
+\caption{Sharpe ratio by cost/execution scenario (analysis\_v2/stats\_sharpe\_ci.csv)}
+\label{tab:cost}
+\centering\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrrrrrr}
+\toprule
+Scenario & IN A0 & IN A3 & IN A5 & US A0 & US A3 & US A5\\
+\midrule
+frozen & $-0.10$ & 0.28 & 0.36 & $-0.20$ & 0.12 & $-0.17$\\
++slippage & $-0.17$ & 0.27 & 0.35 & $-0.27$ & 0.10 & $-0.19$\\
+low, $d{=}1$ & 0.07 & 0.52 & 0.41 & $-0.10$ & $-0.24$ & $-0.18$\\
+base, $d{=}1$ & $-0.11$ & 0.33 & 0.20 & $-0.18$ & $-0.26$ & $-0.16$\\
+high, $d{=}1$ & $-0.39$ & 0.40 & 0.11 & $-0.27$ & $-0.18$ & $-0.25$\\
+base, $d{=}0$ & 0.10 & 0.32 & 0.39 & $-0.10$ & $-0.05$ & $-0.15$\\
+base, $d{=}2$ & $-0.26$ & 0.39 & 0.33 & $-0.38$ & $-0.42$ & $-0.39$\\
+cash+SLBM & $-0.79$ & 0.05 & $-0.26$ & -- & -- & --\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Robustness (RQ4)}
+On the development period, exit threshold 0/0.5/1.0 gives India A3 Sharpe
+0.23/0.32/0.28 and US 0.00/0.12/0.15. Raising the time stop to 10/20 days lifts India A5 to
+0.58/0.68 (cluster CI still includes zero) and lowers US A5 to $-0.37/-0.75$; we do not
+adopt it, as that would be selection on the outcome. A one-year formation window makes
+every gated strategy negative (India A3 $-0.04$, US $-0.31$) and lets the random placebo
+beat the gate in both markets; a three-year window gives India A3 $-0.58$ and US A3
+$-0.40$. The pre-registered grid over entry threshold, costs, horizon, gate level,
+calibration window, ACI rate, forecaster and HMM prior is reported in the supplement.
+
+\subsection{Regimes, pairs and risk}
+Filtered regimes label 40/33/27\% of Indian trading days bull/sideways/bear and
+35/43/23\% of US days. Gated strategies have 5--15 trades per regime, too few for
+regime-level inference. A4/A5 weights average about 0.4 (range 0.15--0.65). Gated
+strategies hold a position on 6--8\% of days, at most 1--3 pairs at once, with peak
+gross exposure 6--30\% of capital; no pair contributes more than 18\% of absolute P\&L.
+The hedge-ratio weights are not dollar-neutral (net exposure $(1-\beta)/(1+\beta)$), and
+A0 has a 0.22 (India) and 0.25 (US) daily correlation with the index. Over the same
+period buy-and-hold earned 13.7\% (India, Sharpe 0.80, MDD 36.9\%) and 14.6\% (US, 0.76,
+31.8\%) a year.
+
+%=========================================================================================
+\section{Discussion: India vs US}
+Under one protocol India shows the larger raw mean-reversion edge (A0 gross +17.1\% vs
++6.1\%) and slightly better gated results. Plausible reasons are economically linked
+same-sector pairs (e.g.\ HINDUNILVR/NESTLEIND, ICICIBANK/SBIN, BPCL/IOC) and a less
+arbitraged market; the US large-cap market is more efficient. India's higher trading
+costs remove the baseline's edge, which is where a cost-aware gate helps most. None of
+the India--US differences is statistically significant.
+
+%=========================================================================================
+\section{Limitations and Threats to Validity}
+\begin{itemize}
+\item \textbf{Survivorship}: universes are today's constituents; Yahoo does not serve most
+delisted stocks, so a point-in-time universe cannot be built. Restricting the US
+universe to the 87 stocks that were S\&P~500 members on 2014-01-02 lowers A0 from
+$-0.20$ to $-0.32$, A1 from 0.19 to $-0.08$ and A5 from $-0.17$ to $-0.47$ (A3 0.12 to
+0.20, CI $[-0.39,0.74]$): the current-constituent universe flatters the results. No
+historical NIFTY membership was available, so the Indian bias is unquantified.
+\item \textbf{Futures availability}: 78 of 79 Indian stocks have NSE futures (lot file
+of 2026-12-07); the exception (BAJAJHLDNG) was never selected. Historical F\&O
+eligibility over 2016--2026 was not verified.
+\item \textbf{Execution}: daily closes only; next-day-open fills and intraday impact cannot be tested; delays of 0--2 closes are tested instead.
+\item \textbf{Shorting}: Indian cash equities cannot be shorted overnight by most
+participants; the implementation assumes single-stock futures (lot sizes, rolls and
+basis ignored). US borrow recall risk is not modelled.
+\item \textbf{Conformal validity}: abstention and temporal dependence break
+exchangeability; coverage is reported empirically, not guaranteed on accepted trades.
+\item \textbf{Power}: about 30--40 gated trades per market; the hold-out has 0--3.
+\item \textbf{Forward evidence}: paper trading of the frozen system starts 2026-12-07;
+no forward observations exist yet.
+\item \textbf{Multiple testing}: seven strategies, two markets and a sensitivity grid.
+\end{itemize}
+
+%=========================================================================================
+\section{Conclusion}
+Conformal intervals on pair spreads are well calibrated in both markets, but using them
+as a cost-aware gate does not produce a statistically reliable edge in India or the US
+under realistic assumptions. The evidence favours India over the US directionally, not
+significantly. The frozen system is now in forward paper trading with an immutable,
+hash-chained ledger; that forward record, not further backtests, will decide whether any
+edge exists. Code, configurations, seeds and data checksums are provided for
+reproduction.
+
+%=========================================================================================
+\begin{thebibliography}{99}
+\bibitem{gatev2006} E. Gatev, W. N. Goetzmann, and K. G. Rouwenhorst, ``Pairs trading:
+Performance of a relative-value arbitrage rule,'' \emph{Rev. Financ. Stud.}, vol. 19,
+no. 3, pp. 797--827, 2006.
+\bibitem{vidyamurthy2004} G. Vidyamurthy, \emph{Pairs Trading: Quantitative Methods and
+Analysis}. Hoboken, NJ, USA: Wiley, 2004.
+\bibitem{engle1987} R. F. Engle and C. W. J. Granger, ``Co-integration and error
+correction: Representation, estimation, and testing,'' \emph{Econometrica}, vol. 55,
+no. 2, pp. 251--276, 1987.
+\bibitem{do2010} B. Do and R. Faff, ``Does simple pairs trading still work?''
+\emph{Financ. Anal. J.}, vol. 66, no. 4, pp. 83--95, 2010.
+\bibitem{krauss2017} C. Krauss, ``Statistical arbitrage pairs trading strategies: Review
+and outlook,'' \emph{J. Econ. Surveys}, vol. 31, no. 2, pp. 513--545, 2017.
+\bibitem{avellaneda2010} M. Avellaneda and J.-H. Lee, ``Statistical arbitrage in the US
+equities market,'' \emph{Quant. Finance}, vol. 10, no. 7, pp. 761--782, 2010.
+\bibitem{vovk2005} V. Vovk, A. Gammerman, and G. Shafer, \emph{Algorithmic Learning in a
+Random World}. New York, NY, USA: Springer, 2005.
+\bibitem{angelopoulos2023} A. N. Angelopoulos and S. Bates, ``Conformal prediction: A
+gentle introduction,'' \emph{Found. Trends Mach. Learn.}, vol. 16, no. 4, pp. 494--591,
+2023 (arXiv:2107.07511).
+\bibitem{gibbs2021} I. Gibbs and E. Cand\`es, ``Adaptive conformal inference under
+distribution shift,'' in \emph{Proc. NeurIPS}, 2021 (arXiv:2106.00170).
+\bibitem{lekeufack2023} J. Lekeufack, A. N. Angelopoulos, A. Bajcsy, M. I. Jordan, and
+J. Malik, ``Conformal decision theory: Safe autonomous decisions from imperfect
+predictions,'' arXiv:2310.05921, 2023.
+\bibitem{ryan2026} R. J. Ryan, ``Conformal Kelly: When marginal coverage transfers and
+the economics do not,'' arXiv:2608.01494, 2026.
+\bibitem{selective2026} L. Rubi and G. Katz, ``Selective prediction intervals: Jointly
+learning to predict, bound, and abstain,'' arXiv:2611.06158, 2026.
+\bibitem{kaya2025} I. Kaya and K. A. Nguyen, ``Conformal prediction for reliable stock
+selections,'' in \emph{Proc. COPA}, PMLR vol. 266, pp. 781--783, 2025.
+\bibitem{kato2024} M. Kato, ``Conformal predictive portfolio selection,''
+arXiv:2410.16333, 2024.
+\bibitem{hamilton1989} J. D. Hamilton, ``A new approach to the economic analysis of
+nonstationary time series and the business cycle,'' \emph{Econometrica}, vol. 57, no. 2,
+pp. 357--384, 1989.
+\bibitem{kunsch1989} H. R. K\"unsch, ``The jackknife and the bootstrap for general
+stationary observations,'' \emph{Ann. Statist.}, vol. 17, no. 3, pp. 1217--1241, 1989.
+\bibitem{newey1987} W. K. Newey and K. D. West, ``A simple, positive semi-definite,
+heteroskedasticity and autocorrelation consistent covariance matrix,''
+\emph{Econometrica}, vol. 55, no. 3, pp. 703--708, 1987.
+\bibitem{holm1979} S. Holm, ``A simple sequentially rejective multiple test procedure,''
+\emph{Scand. J. Statist.}, vol. 6, no. 2, pp. 65--70, 1979.
+\bibitem{lo2002} A. W. Lo, ``The statistics of Sharpe ratios,'' \emph{Financ. Anal. J.},
+vol. 58, no. 4, pp. 36--52, 2002.
+\end{thebibliography}
+
+\end{document}

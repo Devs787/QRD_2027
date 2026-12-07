@@ -101,6 +101,14 @@ def variants(base: Config) -> List[Tuple[str, str, Any, Config]]:
         add("z_entry", z, dataclasses.replace(
             base, trade=dataclasses.replace(base.trade, z_entry=z)))
 
+    # --- exit threshold and time stop (added for the reviewer audit, 2026-12-07) -------
+    for z in (0.0, 0.5, 1.0):
+        add("z_exit", z, dataclasses.replace(
+            base, trade=dataclasses.replace(base.trade, z_exit=z)))
+    for mh in (5, 10, 20):
+        add("max_hold", mh, dataclasses.replace(
+            base, trade=dataclasses.replace(base.trade, max_hold=mh)))
+
     # --- forecaster -----------------------------------------------------------------
     for mt, shrink in (("ols_z", True), ("ols_z", False), ("rf", False), ("ridge", False)):
         add("model", f"{mt}{'+shrink' if shrink else ''}", dataclasses.replace(

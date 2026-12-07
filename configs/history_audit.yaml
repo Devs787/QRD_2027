@@ -118,5 +118,7 @@ figures_30y:
 step5_costs:
   universes: [us_30y, us_30y_pit]
   scenarios: [xslip, xlo, xbase, xhi, xbase_d0]   # xbase_d0 = diagnostic (no delay)
-  out_dir: results/research_30y/step5_costs_v1
+  # v2 (2026-12-07): delayed scenarios re-run after the delayed-fill bug fix in
+  # racspt/execution.py; same-close scenarios (xslip, xbase_d0) copied from v1 (unaffected).
+  out_dir: results/research_30y/step5_costs_v2
   n_boot: 2000                  # bootstrap draws for the accepted-vs-rejected CI
