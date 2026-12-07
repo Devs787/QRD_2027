@@ -22,8 +22,15 @@ ls ~/QRD_paper/paper_ledger/v1/days/                     # one folder per record
 python scripts/paper_run_pending.py --dry-run            # what is due now
 ```
 
+## Monthly summary
+A fifth cron line runs `scripts/paper_summary.py` at 08:23 IST on the 1st of each month
+(read-only): sessions recorded, decisions, open positions, closed trades (win rate, net,
+costs, net/K) and 90% interval coverage by regime. Saved to
+`results/paper_forward/summary_<last day>.md`, log in `~/QRD_paper_logs/summary.log`.
+Run it any time with `python scripts/paper_summary.py`.
+
 ## Stop / change
-`crontab -e` and delete the four `paper_run_pending.py` lines. Do not edit the ledger or the
+`crontab -e` and delete the four `paper_run_pending.py` lines (and the `paper_summary.py` line). Do not edit the ledger or the
 frozen files by hand: `paper_daily.py` refuses to run if the manifest hashes change.
 
 ## Evidence timeline
