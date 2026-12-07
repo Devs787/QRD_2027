@@ -38,7 +38,7 @@ def main() -> int:
         for scen, per in au["scenarios"].items():
             if mkt not in per:
                 continue
-            name = f"{mkt}_{scen}"
+            name = f"{au.get('name_prefix', '')}{mkt}_{scen}"
             text, n = re.subn(r"^name:\s*\S+\s*$", f"name: {name}", frozen, count=1, flags=re.M)
             if n != 1 or re.search(r"^execution:", text, flags=re.M):
                 print(f"{src['frozen_config']}: unexpected shape")

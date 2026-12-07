@@ -1,0 +1,48 @@
+# AUDIT of the 20-STOCK India vs US comparison (configs/india_top20.yaml, configs/us_top20.yaml).
+# EXPLORATORY, not pre-registered. Identical cost/delay scenarios to configs/audit_india_us.yaml
+# (see that file for the meaning and sources of every number); only the base runs differ.
+# Run folders: <out_dir>/top20_<market>_<scenario>; tables: <analysis_dir>/.
+out_dir: results/audit_top20/costs
+analysis_dir: results/audit_top20/analysis
+name_prefix: top20_
+n_boot: 2000
+markets:
+  india: {frozen_dir: results/top20/india, frozen_config: configs/india_top20.yaml}
+  us:    {frozen_dir: results/top20/us,    frozen_config: configs/us_top20.yaml}
+
+scenarios:
+  # DIAGNOSTIC (not a cost scenario). Intended as an exact anchor, it showed that the frozen
+  # code is internally inconsistent: the frozen GATE buffer is (2*c_leg + c_slip)*(1+|beta|),
+  # i.e. it prices the 2 bp slippage, while the frozen RETURNS never deduct it. This arm
+  # charges returns exactly like the frozen run (c_leg, same close) but its buffer has no
+  # slippage, so A0/A2 reproduce the frozen run exactly and the gated arms trade slightly
+  # more. The full-scale validation of the machinery is `xslip`: its buffer equals the
+  # frozen buffer, every frozen trade is reproduced (same pair/date/side/weight) and each
+  # differs by exactly 2 bp x weight (checked in scripts/audit_analysis.py).
+  xanchor:
+    india: {delay_days: 0, commission_bp: 10.0, half_spread_bp: 0.0, slippage_bp: 0.0, borrow_fee_annual: 0.0}
+    us:    {delay_days: 0, commission_bp: 5.0,  half_spread_bp: 0.0, slippage_bp: 0.0, borrow_fee_annual: 0.0}
+  # slippage fix only: frozen c_leg as commission + the never-deducted c_slip (2 bp round
+  # trip = 1 bp/side), same-close fill, no borrow
+  xslip:
+    india: {delay_days: 0, commission_bp: 10.0, half_spread_bp: 0.0, slippage_bp: 1.0, borrow_fee_annual: 0.0}
+    us:    {delay_days: 0, commission_bp: 5.0,  half_spread_bp: 0.0, slippage_bp: 1.0, borrow_fee_annual: 0.0}
+  xlo:
+    india: {delay_days: 1, commission_bp: 1.5, half_spread_bp: 2.0, slippage_bp: 1.0, borrow_fee_annual: 0.0025}
+    us:    {delay_days: 1, commission_bp: 0.5, half_spread_bp: 1.0, slippage_bp: 1.0, borrow_fee_annual: 0.0025}
+  xbase:
+    india: {delay_days: 1, commission_bp: 2.0, half_spread_bp: 3.0, slippage_bp: 2.0, borrow_fee_annual: 0.005}
+    us:    {delay_days: 1, commission_bp: 0.5, half_spread_bp: 2.0, slippage_bp: 1.0, borrow_fee_annual: 0.005}
+  xhi:
+    india: {delay_days: 1, commission_bp: 3.0, half_spread_bp: 5.0, slippage_bp: 3.0, borrow_fee_annual: 0.01}
+    us:    {delay_days: 1, commission_bp: 0.5, half_spread_bp: 3.0, slippage_bp: 1.0, borrow_fee_annual: 0.01}
+  # execution-timing sensitivity at BASE costs
+  xbase_d0:
+    india: {delay_days: 0, commission_bp: 2.0, half_spread_bp: 3.0, slippage_bp: 2.0, borrow_fee_annual: 0.005}
+    us:    {delay_days: 0, commission_bp: 0.5, half_spread_bp: 2.0, slippage_bp: 1.0, borrow_fee_annual: 0.005}
+  xbase_d2:
+    india: {delay_days: 2, commission_bp: 2.0, half_spread_bp: 3.0, slippage_bp: 2.0, borrow_fee_annual: 0.005}
+    us:    {delay_days: 2, commission_bp: 0.5, half_spread_bp: 2.0, slippage_bp: 1.0, borrow_fee_annual: 0.005}
+  # India cash-delivery + SLBM stress route (India only)
+  xcash:
+    india: {delay_days: 1, commission_bp: 11.0, half_spread_bp: 3.0, slippage_bp: 2.0, borrow_fee_annual: 0.03}

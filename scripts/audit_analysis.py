@@ -42,6 +42,8 @@ from racspt.data import load_market  # noqa: E402
 from racspt.metrics import performance_metrics, selection_metrics, sharpe  # noqa: E402
 
 OUT = Path("results/audit_india_us/analysis_v2")  # v2: cost runs from costs_v2 (delayed-fill fix)
+# An audit yaml may set `analysis_dir` (overrides OUT) and `name_prefix` (scenario run
+# folders are <out_dir>/<name_prefix><market>_<scenario>); both default to the values above.
 STRATS = ["A0_zscore", "A1_ml_point", "A2_cp_split", "A3_cp_aci", "P_random",
           "A4_cp_aci_sized", "A5_racspt"]
 TESTED = ["A0_zscore", "A1_ml_point", "A3_cp_aci", "A4_cp_aci_sized", "A5_racspt"]
@@ -281,8 +283,8 @@ def validate_costs(runs: dict, au: dict, cals: dict) -> pd.DataFrame:
         for scen in au["scenarios"]:
             if (mkt, scen) not in runs:
                 continue
-            cfg = load_config(Path(au["out_dir"]) / f"{mkt}_{scen}" / "config.yaml")
-            run = cs.load_run(Path(au["out_dir"]) / f"{mkt}_{scen}")
+            cfg = load_config(Path(au["out_dir"]) / f"{au.get('name_prefix', '')}{mkt}_{scen}" / "config.yaml")
+            run = cs.load_run(Path(au["out_dir"]) / f"{au.get('name_prefix', '')}{mkt}_{scen}")
             for r in cs.audit_costs(run, cfg, run["returns"].index):
                 rows.append({"market": mkt, "scenario": scen, **r})
     return pd.DataFrame(rows)
@@ -294,6 +296,8 @@ def main() -> int:
     ap.add_argument("--n-boot", type=int, default=5000)
     a = ap.parse_args()
     au = yaml.safe_load(Path(a.audit).read_text(encoding="utf-8"))
+    global OUT
+    OUT = Path(au.get("analysis_dir", OUT))
     OUT.mkdir(parents=True, exist_ok=True)
     runs, mk = {}, {}
     seed = None
@@ -305,7 +309,7 @@ def main() -> int:
         cal = market.panel.index
         runs[(mkt, "frozen")] = load_run(Path(src["frozen_dir"]), cal)
         for scen in au["scenarios"]:
-            d = Path(au["out_dir"]) / f"{mkt}_{scen}"
+            d = Path(au["out_dir"]) / f"{au.get('name_prefix', '')}{mkt}_{scen}"
             if (d / "returns.csv").exists():
                 runs[(mkt, scen)] = load_run(d, cal)
 

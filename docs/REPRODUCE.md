@@ -63,6 +63,11 @@ done
 python scripts/make_market_comparison.py --runs results/top20 --pairs-suffix _top20 \
     --out results/report/india_vs_us_top20 --fig paper/figures/compare_top20 --label "20 stocks"
 
+# (c2) 20-stock realistic-cost audit + statistics (configs/audit_top20.yaml)
+python scripts/make_cost_configs.py --audit configs/audit_top20.yaml | bash
+python scripts/audit_analysis.py --audit configs/audit_top20.yaml --n-boot 2000
+python scripts/make_supplementary.py --top20     # 20-stock-only package
+
 # (d) execution-timing and realistic-cost audit (scenarios in configs/audit_india_us.yaml)
 python scripts/make_cost_configs.py | bash            # one walk-forward per market x scenario
 
