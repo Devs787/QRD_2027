@@ -214,8 +214,13 @@ forward-filled; panel and index share one calendar.
 (US). The last two windows (India from 2025-07-29, US from 2025-11-05) were sealed until
 the method was frozen (tag \texttt{v1.0-frozen}) and run once.
 
-\textbf{Costs and capital.} Frozen runs charge $c=10$ bp (India) and 5 bp (US) per side
-per unit gross weight; capital is split into $K=10$ equal slots, idle slots earn 0.
+\textbf{Costs and capital.} Two cost settings are reported and never mixed.
+\emph{Original} (Tables~\ref{tab:perf}, Fig.~\ref{fig:equity}): the frozen runs charge a
+lump-sum $c=10$ bp (India) and 5 bp (US) per side per unit gross weight, fill at the
+signal day's close ($d=0$), and do not deduct the slippage term $c_s$ used in the gate
+buffer. \emph{Realistic} (Table~\ref{tab:cost}, Sec.~\ref{sec:costaudit}): explicit
+fees/taxes, half-spread, slippage and short-leg borrow with a fill delay $d\in\{0,1,2\}$.
+Capital is split into $K=10$ equal slots, idle slots earn 0.
 Portfolio return $R_t=\frac1K\sum_p r_{p,t}$.
 
 \textbf{Metrics.} Cumulative return $\prod(1+R_t)-1$, CAGR, annualised volatility
@@ -251,7 +256,7 @@ strategies trade 29--38 times in ten years. India's A3/A4/A5 have Sharpe 0.28/0.
 profit factors 1.5--2.2; the US equivalents are 0.12/0.06/$-0.17$.
 
 \begin{table}[t]
-\caption{Full period, net of costs (results/report/india\_vs\_us\_v2/metrics.csv)}
+\caption{Full period, net of \emph{original} costs (10/5 bp per side, same-close fill; results/report/india\_vs\_us\_v2/metrics.csv)}
 \label{tab:perf}
 \centering\footnotesize\setlength{\tabcolsep}{3pt}
 \begin{tabular}{llrrrrrrr}
@@ -302,7 +307,7 @@ which is the most direct explanation for the absence of a reliable edge.
 The hold-out contains 0--3 gated trades per market (India A3: 3, A5: 2; US A3: 0, A5: 1),
 so it can neither confirm nor reject the development results.
 
-\subsection{Execution and cost audit (RQ4)}
+\subsection{Execution and cost audit (RQ4)}\label{sec:costaudit}
 Table~\ref{tab:cost} re-runs both markets with explicit per-side costs and a fill
 delay $d$ (decision at close $t$, fill at close $t+d$). India is assumed to short through
 single-stock futures (overnight cash shorts are not generally available); \emph{xcash}
