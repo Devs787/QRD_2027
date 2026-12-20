@@ -1,0 +1,70 @@
+Model is not converging.  Current: -1007.4409783729083 is not greater than -1007.3416422742346. Delta is -0.09933609867368887
+Model is not converging.  Current: -952.8866558822975 is not greater than -952.885656703888. Delta is -0.0009991784095291223
+Model is not converging.  Current: -1043.1774333058418 is not greater than -1043.1675019918403. Delta is -0.009931314001505598
+Model is not converging.  Current: -825.3079272649898 is not greater than -824.8490901215675. Delta is -0.4588371434222154
+Model is not converging.  Current: -852.6229382595436 is not greater than -852.58026237387. Delta is -0.04267588567358871
+Model is not converging.  Current: -917.7466609069317 is not greater than -917.723334544905. Delta is -0.02332636202663707
+Model is not converging.  Current: -1006.3136641794357 is not greater than -1006.3132787562681. Delta is -0.000385423167585941
+Model is not converging.  Current: -964.0264984018372 is not greater than -964.0207572564291. Delta is -0.005741145408137527
+
+=== N2 PAPER REPRODUCTION & VERIFICATION ===
+Dataset rows: 3182 | Walk-forward windows: 22
+
+--- TABLE II: Candidate Pair Screening ---
+  tested            : reproduced= 4180 | paper= 4180
+  corr_passed       : reproduced= 1522 | paper= 1522
+  coint_passed      : reproduced=  117 | paper=  127
+  pos_beta          : reproduced=  113 | paper=  124
+  stability_passed  : reproduced=   36 | paper=   34
+  halflife_passed   : reproduced=   36 | paper=   34
+  initial_selected  : reproduced=   36 | paper=   30
+  two_half_coint    : reproduced=    8 | paper=    7
+  shadow_passed     : reproduced=    6 | paper=    7
+  n2_selected       : reproduced=    6 | paper=    7
+
+--- TABLE III: Spread Forecasting ---
+  MAE (bp)          : reproduced=  177.3 | paper=  132.1
+  Calibration R2    : reproduced=  0.036 | paper= -0.063
+  Directional Acc % : reproduced=   54.3 | paper=   55.0
+
+--- TABLE IV: Market Regime Distribution (%) ---
+  Bull              : reproduced=  41.5% | paper=  46.5%
+  Bear              : reproduced=  27.7% | paper=  20.1%
+  Sideways          : reproduced=  30.7% | paper=  33.4%
+
+--- TABLE V: Conformal Prediction Performance ---
+  target_pct        : reproduced=   60.0 | paper=   60.0
+  picp_pct          : reproduced=   63.2 | paper=   64.1
+  mpiw_bp           : reproduced=  347.3 | paper=  336.0
+  Bear_pct          : reproduced=   74.6 | paper=   68.8
+  Bull_pct          : reproduced=   61.7 | paper=   61.2
+  Sideways_pct      : reproduced=   62.5 | paper=   65.6
+  max_shortfall_pp  : reproduced=    3.0 | paper=   10.0
+
+--- TABLE VI: Selective Execution ---
+  candidates        : reproduced=  79.00 | paper=  76.00
+  executed          : reproduced=   3.00 | paper=   3.00
+  abstained         : reproduced=  76.00 | paper=  73.00
+  exec_rate_pct     : reproduced=   3.80 | paper=   3.95
+  abstain_rate_pct  : reproduced=  96.20 | paper=  96.05
+  best_lb_bp        : reproduced=  61.66 | paper=  54.50
+  median_lb_bp      : reproduced= -95.94 | paper= -85.90
+
+--- TABLE VII: Executed Trades ---
+  Win 11 | TCS.NS-HCLTECH.NS      | Sideways | size=0.67 | Take-profit | +204.08 bp
+  Win 11 | TCS.NS-HCLTECH.NS      | Bull     | size=0.75 | Take-profit | +130.96 bp
+  Win 11 | TCS.NS-HCLTECH.NS      | Sideways | size=0.85 | Time-stop   | -19.41 bp
+
+--- TABLE VIII: Portfolio Performance ---
+  cum_return_pct    : reproduced=  0.217 | paper=  0.144
+  cagr_pct          : reproduced=  0.020 | paper=  0.013
+  ann_vol_pct       : reproduced=  0.052 | paper=  0.062
+  sharpe            : reproduced=  0.396 | paper=  0.217
+  max_dd_pct        : reproduced=  0.017 | paper=  0.105
+  n_trades          : reproduced=  3.000 | paper=  3.000
+  win_rate_pct      : reproduced= 66.667 | paper=100.000
+  tx_costs_pct      : reproduced=  0.050 | paper=  0.041
+  gross_return_pct  : reproduced=  0.267 | paper=  0.185
+  sharpe_ci         : reproduced=[-0.31, 0.68] | paper=[-0.31, 0.62]
+
+Saved outputs to N2_workspace/rerun/

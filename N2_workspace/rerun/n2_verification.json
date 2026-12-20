@@ -1,0 +1,103 @@
+{
+  "n_windows": 22,
+  "n_obs": 3182,
+  "screening": {
+    "tested": 4180,
+    "corr_passed": 1522,
+    "coint_passed": 117,
+    "pos_beta": 113,
+    "stability_passed": 36,
+    "halflife_passed": 36,
+    "initial_selected": 36,
+    "two_half_coint": 8,
+    "shadow_passed": 6,
+    "n2_selected": 6
+  },
+  "forecast": {
+    "mae_bp": 177.34969181763708,
+    "cal_r2": 0.03576346068318137,
+    "dir_acc_pct": 54.269972451790636
+  },
+  "regime": {
+    "Bull": 41.52352501867065,
+    "Bear": 27.744585511575803,
+    "Sideways": 30.731889469753547
+  },
+  "conformal": {
+    "target_pct": 60.0,
+    "picp_pct": 63.22314049586777,
+    "mpiw_bp": 347.3280192319916,
+    "Bear_pct": 74.60317460317461,
+    "Bull_pct": 61.70886075949367,
+    "Sideways_pct": 62.53602305475504,
+    "max_shortfall_pp": 2.9752066115702505
+  },
+  "selective": {
+    "candidates": 79,
+    "executed": 3,
+    "abstained": 76,
+    "exec_rate_pct": 3.7974683544303796,
+    "abstain_rate_pct": 96.20253164556962,
+    "best_lb_bp": 61.65770279751388,
+    "median_lb_bp": -95.94309047733478
+  },
+  "trades": [
+    {
+      "window": 11,
+      "pair": "TCS.NS-HCLTECH.NS",
+      "regime": "Sideways",
+      "size": 0.6650412535852647,
+      "side": "LONG",
+      "exit_reason": "Take-profit",
+      "gross_bp": 226.0750512435607,
+      "net_bp": 204.0750512435607,
+      "cost_bp": 22.0,
+      "port_net_return": 0.0013571832790449474,
+      "port_gross_return": 0.0015034923548337058,
+      "port_cost": 0.00014630907578875823
+    },
+    {
+      "window": 11,
+      "pair": "TCS.NS-HCLTECH.NS",
+      "regime": "Bull",
+      "size": 0.7461007706677262,
+      "side": "LONG",
+      "exit_reason": "Take-profit",
+      "gross_bp": 152.9563072241571,
+      "net_bp": 130.9563072241571,
+      "cost_bp": 22.0,
+      "port_net_return": 0.0009770660174374312,
+      "port_gross_return": 0.001141208186984331,
+      "port_cost": 0.00016414216954689976
+    },
+    {
+      "window": 11,
+      "pair": "TCS.NS-HCLTECH.NS",
+      "regime": "Sideways",
+      "size": 0.8546454102045923,
+      "side": "SHORT",
+      "exit_reason": "Time-stop",
+      "gross_bp": 2.591655606880499,
+      "net_bp": -19.408344393119503,
+      "cost_bp": 22.0,
+      "port_net_return": -0.00016587252455249615,
+      "port_gross_return": 2.2149465692514157e-05,
+      "port_cost": 0.0001880219902450103
+    }
+  ],
+  "portfolio": {
+    "cum_return_pct": 0.2169315421811202,
+    "cagr_pct": 0.020393244013328093,
+    "ann_vol_pct": 0.05154451704907072,
+    "sharpe": 0.3958605645375689,
+    "max_dd_pct": 0.016585876846591668,
+    "n_trades": 3,
+    "win_rate_pct": 66.66666666666666,
+    "tx_costs_pct": 0.04984732355806683,
+    "gross_return_pct": 0.26668500075105506,
+    "sharpe_ci": [
+      -0.3067573547326926,
+      0.6783774350876397
+    ]
+  }
+}

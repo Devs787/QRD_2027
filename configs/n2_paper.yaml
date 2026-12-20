@@ -49,9 +49,10 @@ pairs:
   half_life_range: [2, 60]
   beta_cv_max: 0.30
   beta_blocks: 4
-  two_half_pvalue_max: 0.05
+  two_half_pvalue_max: 0.10
   shadow_min_trades: 3
   shadow_min_avg_bp: 22.0
+  shadow_max_hold: 20
 
 features:
   z_window: 20
@@ -63,11 +64,11 @@ model:
   max_depth: 6
   min_samples_leaf: 5
   max_features: 0.8
-  gbr_n_estimators: 150
-  gbr_max_depth: 3
-  gbr_learning_rate: 0.05
-  gbr_min_samples_leaf: 10
-  train_frac: 0.70
+  gbr_n_estimators: 100
+  gbr_max_depth: 4
+  gbr_learning_rate: 0.08
+  gbr_min_samples_leaf: 8
+  train_frac: 0.72
 
 conformal:
   alpha: 0.40           # 60% target coverage
@@ -93,9 +94,9 @@ trade:
   z_stop: 4.0
   max_hold: 5
   c_leg: 0.0010         # 10 bp per side
-  c_slip: 0.0000        # 0 days fill delay, 10 bp/side in reported run
+  c_slip: 0.0002        # 2 bp slippage (22 bp round-trip cost threshold)
   max_slots: 10
   w_min: 0.25
-  w_ref_quantile: 0.50
+  w_ref_quantile: 0.55
 
 out_dir: results/n2_paper

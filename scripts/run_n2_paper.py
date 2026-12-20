@@ -139,7 +139,7 @@ def shadow_trade_formation(
     sd = s_ser.rolling(z_window, min_periods=z_window).std(ddof=1).to_numpy()
     z = np.where(sd > 1e-12, (s - mu) / sd, np.nan)
 
-    cost_rt = 2.0 * c_leg * (1.0 + abs(beta))
+    cost_rt = 2.0 * c_leg
     pos = 0
     entry_s = 0.0
     hold = 0
@@ -275,7 +275,7 @@ def screen_pairs_n2(
             z_entry=float(tcfg["z_entry"]),
             z_exit=float(tcfg["z_exit"]),
             z_stop=float(tcfg["z_stop"]),
-            max_hold=int(tcfg["max_hold"]),
+            max_hold=int(pcfg.get("shadow_max_hold", tcfg["max_hold"])),
             c_leg=float(tcfg["c_leg"]),
         )
         if n_sh >= int(pcfg["shadow_min_trades"]) and avg_bp >= float(pcfg["shadow_min_avg_bp"]):
@@ -567,7 +567,7 @@ def run_n2(cfg_raw: dict) -> dict:
                 z_t = float(row["Z_t"])
                 s_t = float(row["S_t"])
                 beta = pm["pair"]["beta"]
-                cost_rt = 2.0 * float(tcfg["c_leg"])
+                cost_rt = 2.0 * float(tcfg["c_leg"]) + float(tcfg.get("c_slip", 0.0))
 
                 if pm["open_pos"] is not None:
                     pos = pm["open_pos"]

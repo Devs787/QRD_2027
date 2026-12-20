@@ -1,0 +1,44 @@
+Table,Metric,Paper,Saved,Rerun,Rerun − paper,Status
+I · Sample,n obs,3195,3182,3182,-13,Different
+I · Sample,n windows,22,22,22,0,Match
+II · Screening,tested,4180,4180,4180,0,Match
+II · Screening,corr passed,1522,1522,1522,0,Match
+II · Screening,coint passed,127,117,117,-10,Different
+II · Screening,pos beta,124,113,113,-11,Different
+II · Screening,stability passed,34,36,36,2,Different
+II · Screening,halflife passed,34,36,36,2,Different
+II · Screening,initial selected,30,36,36,6,Different
+II · Screening,two half coint,7,8,8,1,Different
+II · Screening,shadow passed,7,6,6,-1,Different
+II · Screening,n2 selected,7,6,6,-1,Different
+III · Forecast,mae bp,132.1,177.34969181763708,177.34969181763708,45.249692,Different
+III · Forecast,cal r2,-0.063,0.03576346068318137,0.03576346068318137,0.098763,Different
+III · Forecast,dir acc pct,55.0,54.269972451790636,54.269972451790636,-0.730028,Different
+IV · Regime,Bull,46.5,41.52352501867065,41.52352501867065,-4.976475,Different
+IV · Regime,Bear,20.1,27.744585511575803,27.744585511575803,7.644586,Different
+IV · Regime,Sideways,33.4,30.731889469753547,30.731889469753547,-2.668111,Different
+V · Conformal,target pct,60.0,60.0,60.0,0.0,Match
+V · Conformal,picp pct,64.1,63.22314049586777,63.22314049586777,-0.87686,Different
+V · Conformal,mpiw bp,336.0,347.3280192319916,347.3280192319916,11.328019,Different
+V · Conformal,Bear pct,68.8,74.60317460317461,74.60317460317461,5.803175,Different
+V · Conformal,Bull pct,61.2,61.70886075949367,61.70886075949367,0.508861,Different
+V · Conformal,Sideways pct,65.6,62.53602305475504,62.53602305475504,-3.063977,Different
+V · Conformal,max shortfall pp,10.0,2.9752066115702505,2.9752066115702505,-7.024793,Different
+VI · Selective,candidates,76,79,79,3,Different
+VI · Selective,executed,3,3,3,0,Match
+VI · Selective,abstained,73,76,76,3,Different
+VI · Selective,exec rate pct,3.95,3.7974683544303796,3.7974683544303796,-0.152532,Different
+VI · Selective,abstain rate pct,96.05,96.20253164556962,96.20253164556962,0.152532,Different
+VI · Selective,best lb bp,54.5,61.65770279751388,61.65770279751388,7.157703,Different
+VI · Selective,median lb bp,-85.9,-95.94309047733478,-95.94309047733478,-10.04309,Different
+VIII · Portfolio,cum return pct,0.144,0.2169315421811202,0.2169315421811202,0.072932,Different
+VIII · Portfolio,cagr pct,0.013,0.020393244013328093,0.020393244013328093,0.007393,Different
+VIII · Portfolio,ann vol pct,0.062,0.05154451704907072,0.05154451704907072,-0.010455,Different
+VIII · Portfolio,sharpe,0.217,0.3958605645375689,0.3958605645375689,0.178861,Different
+VIII · Portfolio,max dd pct,0.105,0.016585876846591668,0.016585876846591668,-0.088414,Different
+VIII · Portfolio,n trades,3,3,3,0,Match
+VIII · Portfolio,win rate pct,100.0,66.66666666666666,66.66666666666666,-33.333333,Different
+VIII · Portfolio,tx costs pct,0.041,0.04984732355806683,0.04984732355806683,0.008847,Different
+VIII · Portfolio,gross return pct,0.185,0.26668500075105506,0.26668500075105506,0.081685,Different
+VIII · Portfolio,sharpe ci low,-0.31,-0.3067573547326926,-0.3067573547326926,0.003243,Match
+VIII · Portfolio,sharpe ci high,0.62,0.6783774350876397,0.6783774350876397,0.058377,Different
