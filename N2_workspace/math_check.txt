@@ -1,0 +1,5 @@
+Checked 1008 forecasts, 4 trades and 2691 daily returns.
+Table VII simple net contribution (%) assuming pre-sizing net bp and equal slots: 0.086308
+Range allowing rounding to two decimal places: 0.085578975 0.086837
+Reported compounded return (%): 0.144
+Compounded upper bound (%) if daily contributions sum to the trade ledger: 0.0868747142386928

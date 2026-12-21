@@ -1,0 +1,26 @@
+Stage,Input,Paper specifies,Backtest used,Still needed from original run
+01   Market data and pair selection,Price history,20 stocks + NIFTY 50,"Adjusted closes, rebuilt sample",Original CSVs and adjustment rules
+01   Market data and pair selection,Missing sessions,No cleaning rules,Forward-fill benchmark gaps,Calendar and gap policy
+01   Market data and pair selection,Correlation,Pearson returns,Minimum 0.30,Cutoff and signed vs. absolute
+01   Market data and pair selection,Cointegration,Engle–Granger,"p ≤ 0.05, AIC, intercept","Cutoff, lag rule and regression order"
+01   Market data and pair selection,Hedge stability,Stability filter,CV ≤ 0.30 over 4 blocks,"CV formula, cutoff and block count"
+01   Market data and pair selection,Half-life,Half-life filter,2–60 trading days,Estimator and allowed range
+01   Market data and pair selection,Pair ranking,30 initial selections,"Lowest p first, up to 10 per window","Ranking, cap and stock reuse"
+01   Market data and pair selection,Both halves,Test each half,p ≤ 0.10 in each half,Separate significance threshold
+01   Market data and pair selection,Shadow trades,"≥3 trades, ≥22 bp avg.","20-day limit, net of costs",Holding limit and gross vs. net
+02   Forecasting and uncertainty,Feature timing,Rolling z-score,"20-day lookback, 5-day forecast",Lookback and forecast horizon
+02   Forecasting and uncertainty,Training split,Chronological split,"72% training, seed 42","Split, seed and randomization"
+02   Forecasting and uncertainty,Random Forest,Model named,"250 trees, depth 6, leaf min. 5",Tree settings and 80% feature share
+02   Forecasting and uncertainty,Gradient boosting,Quantile models,"100 trees, depth 4, leaf min. 8",Tree settings and learning rate 0.08
+02   Forecasting and uncertainty,Quantile levels,60% target coverage,20th and 80th percentiles,Lower and upper quantiles
+02   Forecasting and uncertainty,Calibration,Matured scores,"Last 126 scores, pooled by pair","Window, pooling and quantile rule"
+02   Forecasting and uncertainty,Adaptive updates,5-day delay,"Step 0.01, alpha limits 0.05–0.80","Step, limits and per-regime updates"
+02   Forecasting and uncertainty,Market regimes,"Bull, Bear, Sideways","Gaussian HMM, 20-day features","Classifier, features and state labels"
+02   Forecasting and uncertainty,Regime fitting,No fit settings,"200 iterations, sticky prior 100",Fit settings and initialization
+03   Trading and portfolio accounting,Entry and profit exit,Z-score rules,"Entry at |z| > 2, exit level 0.5",Exact thresholds and exit rule
+03   Trading and portfolio accounting,Cost hurdle,10 bp per side,Extra 2 bp for entry only,Safety margin and unit conversion
+03   Trading and portfolio accounting,Position sizing,Inverse interval width,"Floor 0.25, reference percentile 55",Floor and reference width rule
+03   Trading and portfolio accounting,Regime sizing,Bear exposure halved,"Bull 1.0, Sideways 1.0",Other exposure multipliers
+03   Trading and portfolio accounting,Capital allocation,"10 slots, idle cash","Size ÷ 10, spread ÷ (1 + |β|)",Leverage and net bp definition
+03   Trading and portfolio accounting,Portfolio return,Summary totals,"Daily mark-to-market, compounded",Dated trades and daily P&L ledger
+03   Trading and portfolio accounting,Sharpe interval,Block bootstrap,"21-day blocks, 1,000 draws","Block length, draws and seed"

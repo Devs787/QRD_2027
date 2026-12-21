@@ -1,5 +1,4 @@
-# N2 Paper Configuration: "Regime-Aware Conformal Selective Pairs Trading"
-# Implements the N2 experimental configuration (Tables I-VIII, Sections III-IV).
+# N2 reconstruction. See N2_workspace/README.md for reported settings and assumptions.
 name: n2_paper
 seed: 42
 holdout: false
@@ -8,7 +7,7 @@ data:
   start: "2014-01-01"
   end: "2026-12-15"
   index: "^NSEI"
-  cache: data/raw/india_top20.csv
+  cache: data/raw/n2_panel.csv
   tickers:
     - HDFCBANK.NS
     - ICICIBANK.NS
@@ -94,9 +93,9 @@ trade:
   z_stop: 4.0
   max_hold: 5
   c_leg: 0.0010         # 10 bp per side
-  c_slip: 0.0002        # 2 bp slippage (22 bp round-trip cost threshold)
+  safety_margin: 0.0002  # assumed buffer for entry only
   max_slots: 10
   w_min: 0.25
   w_ref_quantile: 0.55
 
-out_dir: results/n2_paper
+out_dir: results/n2_reproduction

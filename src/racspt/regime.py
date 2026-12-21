@@ -54,9 +54,9 @@ REGIME_NAMES: Tuple[str, ...] = ("bear", "sideways", "bull")
 def build_observations(
     index: pd.Series, vol_window: int = 20
 ) -> Tuple[np.ndarray, pd.DatetimeIndex]:
-    """``o_t = [daily log return, ln(20-day realised volatility)]`` (spec 5.6).
+    """``o_t = [daily log return, log volatility, rolling mean return]`` (spec 5.6).
 
-    Two features, chosen so the HMM can separate calm from turbulent periods as well as
+    Three features, chosen so the HMM can separate calm from turbulent periods as well as
     up from down. ``ln`` of the volatility rather than the volatility itself because
     volatility is right-skewed and roughly log-normal; a Gaussian emission on the raw
     value would be badly misspecified.
@@ -66,7 +66,7 @@ def build_observations(
     """
     r = np.log(index.astype("float64")).diff()
     vol = r.rolling(vol_window, min_periods=vol_window).std()
-    df = pd.DataFrame({"ret": r, "logvol": np.log(vol.replace(0.0, np.nan))}).dropna()
+    df = pd.DataFrame({"ret": r, "logvol": np.log(vol.replace(0.0, np.nan)), "trend": r.rolling(vol_window).mean()}).dropna()
     return df.to_numpy(dtype="float64"), pd.DatetimeIndex(df.index)
 
 

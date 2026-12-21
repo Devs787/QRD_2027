@@ -35,10 +35,10 @@ def table(head, data, file):
     return '<table><thead><tr>'+''.join(f'<th>{x}</th>' for x in head)+'</tr></thead><tbody>'+''.join(
         '<tr>'+''.join(f'<td>{cell(x)}</td>' for x in row)+'</tr>' for row in data)+'</tbody></table>'
 
-metrics = table(['Table','Metric','Paper','Saved','Rerun','Rerun − paper','Status'],rows,'comparison.csv')
+metrics = table(['Table','Metric','Paper','Old run','Full sample','Full − paper','Status'],rows,'comparison.csv')
 keys = ['window','regime','size','exit_reason','net_bp','pair','side']
 trades = table(['Source',*keys],[[name,*[t.get(k,'—') for k in keys]]
-    for name,d in zip(('Paper','Saved','Rerun'),(paper,saved,fresh)) for t in d['trades']],'trades.csv')
+    for name,d in zip(('Paper','Old run','Full sample'),(paper,saved,fresh)) for t in d['trades']],'trades.csv')
 count = sum(r[-1]=='Match' for r in rows)
 print(count,len(rows),saved==fresh)
 (root/'index.html').write_text(f"""<!doctype html><meta charset=utf-8><title>N2 | RAC-SPT</title>
@@ -54,9 +54,11 @@ td,th{{padding:10px;text-align:right;border-bottom:1px solid #dae5eb}}th{{backgr
 <a href="reference/N2_IEEE-6.pdf">Paper</a> · <a href="comparison.csv">Metrics CSV</a> ·
 <a href="trades.csv">Trades CSV</a> · <a href="rerun/log.txt">Run log</a> · <a href="#trades">Jump to trades</a>
 <h2>{count} of {len(rows)} summary values match at paper precision</h2>
-<p>Saved and rerun JSON results {'agree exactly' if saved==fresh else 'differ'}. The paper uses 3,195 observations through 15 Dec 2026.
-The local equity file ends 27 Nov 2026. The runner reads market settings from configs/india_top20.yaml, ending 30 Nov.
-The log contains model convergence warnings. Three trades provide limited evidence of performance.</p>
+<p>Full sample • {fresh['n_obs']:,} rows from {fresh['data']['start']} to {fresh['data']['end']}.
+Out of sample from {fresh['data']['oos']}. Old run uses a shorter sample and earlier implementation.
+The source data and unpublished parameters were reconstructed. See the log for model convergence warnings.</p>
+<p><a href="rerun/windows.csv">Windows</a> · <a href="rerun/signals.csv">Signals</a> ·
+<a href="rerun/daily.csv">Daily returns</a> · <a href="rerun/n2_trades.csv">Trade ledger</a></p>
 <p>Regime shares and pct values are percentages. Differences for these rows are percentage points. bp means basis points.
 See <a href="README.md">Table I and sample audit</a> for the full configuration. Table VII is listed separately.</p>
 <label><input type=checkbox onchange="document.getElementById('metrics').classList.toggle('hide',this.checked)"> Show differences only</label>

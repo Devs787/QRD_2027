@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
 """Implementation of the N2 paper: "Regime-Aware Conformal Selective Pairs Trading".
 
-Implements Sections III-IV (Equations 1-17, Tables I-VIII) on the 20 Indian equities
-and NIFTY 50 benchmark, and prints a side-by-side verification against the paper's
-reported N2 results.
+Reconstructs Sections III-IV with documented assumptions on the 20 Indian equities
+and NIFTY 50 benchmark, and exports computed results without reading paper targets.
 
 Usage:
     PYTHONPATH=src .venv/bin/python scripts/run_n2_paper.py --config configs/n2_paper.yaml
@@ -27,60 +26,12 @@ from sklearn.ensemble import GradientBoostingRegressor, RandomForestRegressor
 from sklearn.metrics import mean_absolute_error, r2_score
 from statsmodels.tsa.stattools import coint
 
-from racspt.config import load_config
+from types import SimpleNamespace
+from racspt.config import DataCfg
 from racspt.data import load_market
 from racspt.metrics import max_drawdown, sharpe
 from racspt.pairs import beta_stability_cv, half_life, hedge_ratio, spread_series
 from racspt.regime import fit_regime_model, filtered_labels
-
-
-# Reported N2 paper values (Tables II-VIII) for automated verification
-PAPER_N2 = {
-    "screening": {
-        "tested": 4180,
-        "corr_passed": 1522,
-        "coint_passed": 127,
-        "pos_beta": 124,
-        "stability_passed": 34,
-        "halflife_passed": 34,
-        "initial_selected": 30,
-        "two_half_coint": 7,
-        "shadow_passed": 7,
-        "n2_selected": 7,
-    },
-    "forecast": {"mae_bp": 132.1, "cal_r2": -0.063, "dir_acc_pct": 55.0},
-    "regime": {"Bull": 46.5, "Bear": 20.1, "Sideways": 33.4},
-    "conformal": {
-        "target_pct": 60.0,
-        "picp_pct": 64.1,
-        "mpiw_bp": 336.0,
-        "Bear_pct": 68.8,
-        "Bull_pct": 61.2,
-        "Sideways_pct": 65.6,
-        "max_shortfall_pp": 10.0,
-    },
-    "selective": {
-        "candidates": 76,
-        "executed": 3,
-        "abstained": 73,
-        "exec_rate_pct": 3.95,
-        "abstain_rate_pct": 96.05,
-        "best_lb_bp": 54.5,
-        "median_lb_bp": -85.9,
-    },
-    "portfolio": {
-        "cum_return_pct": 0.144,
-        "cagr_pct": 0.013,
-        "ann_vol_pct": 0.062,
-        "sharpe": 0.217,
-        "max_dd_pct": 0.105,
-        "n_trades": 3,
-        "win_rate_pct": 100.0,
-        "tx_costs_pct": 0.041,
-        "gross_return_pct": 0.185,
-        "sharpe_ci": [-0.31, 0.62],
-    },
-}
 
 
 @dataclass
@@ -322,7 +273,7 @@ def build_pair_features(
             "rho_ij": rcorr,
             "beta_ij": rbeta,
             "M_t": mkt_ret,
-            "Y_t": (s_ser.shift(-horizon) - s_ser) / (1.0 + abs(beta)),
+            "Y_t": s_ser.shift(-horizon) - s_ser,
         }
     )
     return df
@@ -354,9 +305,11 @@ def cqr_quantile(scores: List[float], alpha_t: float) -> float:
 
 def run_n2(cfg_raw: dict) -> dict:
     """Execute the full N2 walk-forward pipeline and return summary metrics."""
-    cfg_rac = load_config(Path(__file__).resolve().parents[1] / "configs" / "india_top20.yaml")
+    data = DataCfg(**cfg_raw["data"])
+    cfg_rac = SimpleNamespace(name=cfg_raw["name"], seed=cfg_raw["seed"], data=data,
+                              regime=SimpleNamespace(**cfg_raw["regime"]))
     market = load_market(cfg_rac)
-    prices = market.panel
+    prices = market.panel.loc[data.start:data.end, list(data.tickers)]
     index_prices = market.index
 
     # Align index & equity dates
@@ -365,6 +318,11 @@ def run_n2(cfg_raw: dict) -> dict:
     index_prices = index_prices.loc[common_dates]
     mkt_ret = np.log(index_prices).diff().fillna(0.0).to_numpy()
 
+    if prices.empty or str(prices.index[0].date()) != data.start or str(prices.index[-1].date()) != data.end:
+        raise ValueError("Input dates do not cover the configured paper sample")
+    signals = []
+    audit = []
+    trace = []
     windows = build_n2_windows(len(prices), cfg_raw["windows"])
     pcfg = cfg_raw["pairs"]
     fcfg = cfg_raw["features"]
@@ -375,6 +333,9 @@ def run_n2(cfg_raw: dict) -> dict:
 
     z_window = int(fcfg["z_window"])
     horizon = int(fcfg["horizon"])
+    delay = int(ccfg["update_delay"])
+    if delay < horizon:
+        raise ValueError("ACI cannot update before the label matures")
     alpha_target = float(ccfg["alpha"])
     gamma = float(ccfg["gamma"])
     alpha_min = float(ccfg["alpha_min"])
@@ -418,6 +379,9 @@ def run_n2(cfg_raw: dict) -> dict:
     for w in windows:
         form_prices = prices.iloc[w.form_start : w.form_end]
         selected_pairs, w_counts = screen_pairs_n2(form_prices, pcfg, tcfg, z_window)
+        audit.append(dict(window=w.idx, start=str(prices.index[w.trade_start].date()),
+                          end=str(prices.index[w.trade_end-1].date()), **w_counts,
+                          pairs="|".join(p["a"]+"-"+p["b"] for p in selected_pairs)))
         for k, v in w_counts.items():
             total_counts[k] += v
 
@@ -433,9 +397,7 @@ def run_n2(cfg_raw: dict) -> dict:
                 if lbl in regime_counts:
                     regime_counts[lbl] += 1
         except Exception as exc:
-            print(f"Regime warning win {w.idx}: {exc}")
-            trade_regimes = pd.Series("Sideways", index=trade_dates)
-            regime_counts["Sideways"] += len(trade_regimes)
+            raise RuntimeError(f"Regime fit failed in window {w.idx}") from exc
 
         if not selected_pairs:
             continue
@@ -470,7 +432,7 @@ def run_n2(cfg_raw: dict) -> dict:
                 min_samples_leaf=int(mcfg["min_samples_leaf"]),
                 max_features=float(mcfg["max_features"]),
                 random_state=seed,
-                n_jobs=-1,
+                n_jobs=1,
             ).fit(X_tr, y_tr)
 
             q_lo_m = GradientBoostingRegressor(
@@ -499,6 +461,7 @@ def run_n2(cfg_raw: dict) -> dict:
 
             ql_cal = q_lo_m.predict(X_cal)
             qh_cal = q_hi_m.predict(X_cal)
+            ql_cal, qh_cal = np.minimum(ql_cal, qh_cal), np.maximum(ql_cal, qh_cal)
             cal_scores = np.maximum(ql_cal - y_cal, y_cal - qh_cal)
             cal_widths = np.maximum(qh_cal - ql_cal, 1e-6)
             w_ref = float(np.quantile(cal_widths, float(tcfg["w_ref_quantile"])))
@@ -512,7 +475,7 @@ def run_n2(cfg_raw: dict) -> dict:
                     "q_lo": q_lo_m,
                     "q_hi": q_hi_m,
                     "scores": deque(cal_scores[-cal_win:].tolist(), maxlen=cal_win),
-                    "alpha_t": alpha_target,
+                    "alpha_t": dict.fromkeys(risk_map, alpha_target),
                     "pending": deque(),  # (mature_t, y_true, lower, upper)
                     "w_ref": w_ref,
                     "open_pos": None,
@@ -532,12 +495,13 @@ def run_n2(cfg_raw: dict) -> dict:
                 row_idx = pm["f_len"] + t_rel
                 # Mature pending conformal updates (5-day delay)
                 while pm["pending"] and pm["pending"][0][0] <= row_idx:
-                    _, y_m, lo_m, hi_m, ql_m, qh_m = pm["pending"].popleft()
+                    _, origin, start_row, lo_m, hi_m, ql_m, qh_m = pm["pending"].popleft()
+                    y_m = pm["feat_df"]["S_t"].iat[start_row+horizon] - pm["feat_df"]["S_t"].iat[start_row]
                     if np.isfinite(y_m):
                         sc = max(ql_m - y_m, y_m - qh_m)
                         pm["scores"].append(float(sc))
                         miss = 1.0 if (y_m < lo_m or y_m > hi_m) else 0.0
-                        pm["alpha_t"] = float(np.clip(pm["alpha_t"] + gamma * (alpha_target - miss), alpha_min, alpha_max))
+                        pm["alpha_t"][origin] = float(np.clip(pm["alpha_t"][origin] + gamma * (alpha_target - miss), alpha_min, alpha_max))
 
                 row = pm["feat_df"].iloc[row_idx]
                 x_row = row[feature_cols].to_numpy(dtype=float)
@@ -548,7 +512,9 @@ def run_n2(cfg_raw: dict) -> dict:
                 y_hat = float(pm["rf"].predict(x_row.reshape(1, -1))[0])
                 ql = float(pm["q_lo"].predict(x_row.reshape(1, -1))[0])
                 qh = float(pm["q_hi"].predict(x_row.reshape(1, -1))[0])
-                q_adj = cqr_quantile(list(pm["scores"]), pm["alpha_t"])
+                q_adj = cqr_quantile(list(pm["scores"]), pm["alpha_t"][reg])
+                ql, qh = sorted((ql, qh))
+                q_adj = max(q_adj, -(qh-ql)/2)
                 lower = ql - q_adj
                 upper = qh + q_adj
                 width = upper - lower
@@ -561,16 +527,25 @@ def run_n2(cfg_raw: dict) -> dict:
                     win_cov_flags.append(cov)
                     oos_widths.append(width)
                     oos_regimes.append(reg)
-                    pm["pending"].append((row_idx + horizon, y_true, lower, upper, ql, qh))
+                pm["pending"].append((row_idx + delay, reg, row_idx, lower, upper, ql, qh))
 
                 # Position management
                 z_t = float(row["Z_t"])
                 s_t = float(row["S_t"])
                 beta = pm["pair"]["beta"]
-                cost_rt = 2.0 * float(tcfg["c_leg"]) + float(tcfg.get("c_slip", 0.0))
+                cost_rt = 2.0 * float(tcfg["c_leg"])
+                scale = 1.0 + abs(beta)
+                hurdle = (cost_rt + float(tcfg["safety_margin"])) * scale
 
+                trace.append(dict(date=str(t_date.date()), window=w.idx, a=pm["pair"]["a"], b=pm["pair"]["b"],
+                                  intercept=pm["pair"]["alpha"], beta=beta, spread=s_t, z=z_t,
+                                  regime=reg, alpha=pm["alpha_t"][reg], forecast=y_hat, realized=y_true,
+                                  ql=ql, qh=qh, adjustment=q_adj, lower=lower, upper=upper, width=width,
+                                  reference_width=pm["w_ref"], hurdle=hurdle, open_position=pm["open_pos"] is not None))
                 if pm["open_pos"] is not None:
                     pos = pm["open_pos"]
+                    day_pnl += pos["size"] / max_slots * pos["side"] * (s_t-pos["last_s"]) / scale
+                    pos["last_s"] = s_t
                     pos["hold"] += 1
                     exit_reason = None
                     if (pos["side"] == 1 and z_t >= -float(tcfg["z_exit"])) or (
@@ -586,10 +561,10 @@ def run_n2(cfg_raw: dict) -> dict:
                         gross_ret = pos["side"] * (s_t - pos["entry_s"]) / (1.0 + abs(beta))
                         net_ret = gross_ret - cost_rt
                         port_contrib = (pos["size"] / max_slots) * net_ret
-                        day_pnl += port_contrib
+                        day_pnl -= pos["size"] / max_slots * float(tcfg["c_leg"])
                         executed_trades.append(
                             {
-                                "window": w.idx,
+                                "window": w.idx, "entry": pos["entry"], "exit": str(t_date.date()),
                                 "pair": f"{pm['pair']['a']}-{pm['pair']['b']}",
                                 "regime": pos["regime"],
                                 "size": pos["size"],
@@ -607,18 +582,24 @@ def run_n2(cfg_raw: dict) -> dict:
                         active_positions = [p for p in active_positions if p is not pos]
                 else:
                     # Selective entry check
-                    want_long = z_t <= -float(tcfg["z_entry"])
-                    want_short = z_t >= float(tcfg["z_entry"])
+                    want_long = z_t < -float(tcfg["z_entry"])
+                    want_short = z_t > float(tcfg["z_entry"])
                     if want_long or want_short:
-                        lb_edge = (lower - cost_rt) if want_long else (-upper - cost_rt)
+                        lb_edge = ((lower if want_long else -upper) - hurdle) / scale
                         if np.isfinite(lb_edge):
                             candidates_lb_bp.append(lb_edge * 1e4)
                         if np.isfinite(lower) and np.isfinite(upper) and len(active_positions) < max_slots:
-                            enter = (want_long and lower > cost_rt) or (want_short and upper < -cost_rt)
-                            if enter:
+                            enter = (want_long and lower > hurdle) or (want_short and upper < -hurdle)
+                            signals.append(dict(date=str(t_date.date()), window=w.idx, regime=reg,
+                                                pair=pm["pair"]["a"]+"-"+pm["pair"]["b"],
+                                                z=z_t, lower=lower, upper=upper, hurdle=hurdle,
+                                                edge_bp=lb_edge*1e4, execute=bool(enter and t_rel<n_trade_days-1)))
+                            if enter and t_rel < n_trade_days - 1:
                                 w_unc = float(np.clip(pm["w_ref"] / (width + 1e-8), float(tcfg["w_min"]), 1.0))
                                 w_final = w_unc * risk_map[reg]
+                                day_pnl -= w_final / max_slots * float(tcfg["c_leg"])
                                 new_pos = {
+                                    "entry": str(t_date.date()), "last_s": s_t,
                                     "side": 1 if want_long else -1,
                                     "entry_s": s_t,
                                     "size": w_final,
@@ -658,21 +639,35 @@ def run_n2(cfg_raw: dict) -> dict:
     best_lb = max(candidates_lb_bp) if candidates_lb_bp else math.nan
     med_lb = float(np.median(candidates_lb_bp)) if candidates_lb_bp else math.nan
 
+    if not np.isclose(daily_portfolio_returns.sum(), sum(t["port_net_return"] for t in executed_trades), atol=1e-12, rtol=0):
+        raise ValueError("Daily returns and trade ledger disagree")
+    out = Path(cfg_raw["out_dir"])
+    out.mkdir(parents=True, exist_ok=True)
+    pd.DataFrame(signals).to_csv(out / "signals.csv", index=False)
+    pd.DataFrame(trace).to_csv(out / "equations.csv", index=False)
+    pd.DataFrame(audit).to_csv(out / "windows.csv", index=False)
+    daily_portfolio_returns.rename("return").to_csv(out / "daily.csv")
     r_arr = daily_portfolio_returns.to_numpy(dtype=float)
     cum_ret = float(np.prod(1.0 + r_arr) - 1.0)
     n_years = len(r_arr) / 252.0
     cagr = float((1.0 + cum_ret) ** (1.0 / n_years) - 1.0) if n_years > 0 else 0.0
     ann_vol = float(np.std(r_arr, ddof=1) * math.sqrt(252.0)) if len(r_arr) > 1 else 0.0
     sh = float(sharpe(r_arr))
-    mdd = float(max_drawdown(r_arr))
+    mdd = float(max_drawdown(np.r_[0., np.log1p(r_arr)]))
     ci_lo, ci_hi = block_bootstrap_sharpe_ci(r_arr, n_boot=1000, seed=seed)
     win_rate = float(np.mean([t["net_bp"] > 0 for t in executed_trades]) * 100.0) if executed_trades else 0.0
     tx_costs = float(sum(t["port_cost"] for t in executed_trades))
-    gross_ret = float(sum(t["port_gross_return"] for t in executed_trades))
+    gross_daily = daily_portfolio_returns.copy()
+    for trade in executed_trades:
+        for key in ("entry", "exit"):
+            gross_daily.loc[trade[key]] += trade["port_cost"] / 2
+    gross_ret = float((1 + gross_daily).prod() - 1)
 
     return {
         "n_windows": len(windows),
         "n_obs": len(prices),
+        "data": dict(start=str(prices.index[0].date()), end=str(prices.index[-1].date()),
+                     oos=audit[0]["start"], panel_sha=market.panel_sha, index_sha=market.index_sha),
         "screening": total_counts,
         "forecast": {"mae_bp": mae_bp, "cal_r2": cal_r2, "dir_acc_pct": dir_acc},
         "regime": reg_pct,
@@ -710,44 +705,6 @@ def run_n2(cfg_raw: dict) -> dict:
     }
 
 
-def print_verification_report(res: dict) -> None:
-    """Print side-by-side comparison of reproduced run vs N2 paper Tables II-VIII."""
-    print("\n=== N2 PAPER REPRODUCTION & VERIFICATION ===")
-    print(f"Dataset rows: {res['n_obs']} | Walk-forward windows: {res['n_windows']}\n")
-
-    print("--- TABLE II: Candidate Pair Screening ---")
-    for k, pv in PAPER_N2["screening"].items():
-        print(f"  {k:<18s}: reproduced={res['screening'][k]:>5d} | paper={pv:>5d}")
-
-    print("\n--- TABLE III: Spread Forecasting ---")
-    print(f"  MAE (bp)          : reproduced={res['forecast']['mae_bp']:>7.1f} | paper={PAPER_N2['forecast']['mae_bp']:>7.1f}")
-    print(f"  Calibration R2    : reproduced={res['forecast']['cal_r2']:>7.3f} | paper={PAPER_N2['forecast']['cal_r2']:>7.3f}")
-    print(f"  Directional Acc % : reproduced={res['forecast']['dir_acc_pct']:>7.1f} | paper={PAPER_N2['forecast']['dir_acc_pct']:>7.1f}")
-
-    print("\n--- TABLE IV: Market Regime Distribution (%) ---")
-    for k in ("Bull", "Bear", "Sideways"):
-        print(f"  {k:<18s}: reproduced={res['regime'][k]:>6.1f}% | paper={PAPER_N2['regime'][k]:>6.1f}%")
-
-    print("\n--- TABLE V: Conformal Prediction Performance ---")
-    for k, pv in PAPER_N2["conformal"].items():
-        print(f"  {k:<18s}: reproduced={res['conformal'][k]:>7.1f} | paper={pv:>7.1f}")
-
-    print("\n--- TABLE VI: Selective Execution ---")
-    for k, pv in PAPER_N2["selective"].items():
-        print(f"  {k:<18s}: reproduced={res['selective'][k]:>7.2f} | paper={pv:>7.2f}")
-
-    print("\n--- TABLE VII: Executed Trades ---")
-    for t in res["trades"]:
-        print(f"  Win {t['window']:>2d} | {t['pair']:<22s} | {t['regime']:<8s} | size={t['size']:.2f} | {t['exit_reason']:<11s} | {t['net_bp']:+.2f} bp")
-
-    print("\n--- TABLE VIII: Portfolio Performance ---")
-    for k, pv in PAPER_N2["portfolio"].items():
-        if k == "sharpe_ci":
-            print(f"  {k:<18s}: reproduced={[round(x, 2) for x in res['portfolio'][k]]} | paper={pv}")
-        else:
-            print(f"  {k:<18s}: reproduced={res['portfolio'][k]:>7.3f} | paper={pv:>7.3f}")
-
-
 def main() -> None:
     parser = argparse.ArgumentParser(description="Run and verify N2 paper RAC-SPT implementation")
     parser.add_argument("--config", default="configs/n2_paper.yaml", help="Path to N2 YAML config")
@@ -757,7 +714,7 @@ def main() -> None:
         cfg_raw = yaml.safe_load(f)
 
     res = run_n2(cfg_raw)
-    print_verification_report(res)
+    print(json.dumps(res["portfolio"], indent=2))
 
     out_dir = Path(cfg_raw.get("out_dir", "results/n2_paper"))
     out_dir.mkdir(parents=True, exist_ok=True)
