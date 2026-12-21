@@ -88,7 +88,7 @@ trade:
   max_slots: 10
   w_min: 0.25
   w_ref_quantile: 0.5
-out_dir: results/n2_bridge
+out_dir: results/N2/experiments/bridge
 bootstrap_block: 10
 pooled_v2: true
 calibration_mode: separate

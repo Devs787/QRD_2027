@@ -1,4 +1,4 @@
-# N2 reconstruction. See N2_workspace/README.md for reported settings and assumptions.
+# N2 reconstruction. See README.md for reported settings and assumptions.
 name: n2_paper
 seed: 42
 holdout: false
@@ -98,4 +98,4 @@ trade:
   w_min: 0.25
   w_ref_quantile: 0.55
 
-out_dir: results/n2_reproduction
+out_dir: results/N2/experiments/reproduction

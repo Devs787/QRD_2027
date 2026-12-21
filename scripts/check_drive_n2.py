@@ -4,7 +4,7 @@ import pandas as pd
 import numpy as np
 import json,yaml
 base=Path('data/drive_n2')
-out=Path('results/n2_drive')
+out=Path('results/N2/experiments/drive')
 x=pd.read_csv(base/'n2_dataset.csv',index_col=0)
 old=pd.read_csv('data/raw/n2_panel.csv',index_col=0).join(pd.read_csv('data/raw/n2_panel_index.csv',index_col=0))
 pd.testing.assert_frame_equal(x,old,check_exact=True)
@@ -36,9 +36,9 @@ delta.max().to_csv(out/'pair_check.csv',header=['max_absolute_error'])
 assert delta.max().max()<1e-8
 if (out/'n2_verification.json').exists():
     res=json.loads((out/'n2_verification.json').read_text())
-    oldres=json.loads(Path('results/n2_reproduction/n2_verification.json').read_text())
+    oldres=json.loads(Path('results/N2/experiments/reproduction/n2_verification.json').read_text())
     assert {k:v for k,v in res.items() if k!='data'}=={k:v for k,v in oldres.items() if k!='data'}
     for name in ['windows','daily','signals','n2_trades','equations']:
         file=name+'.csv'
-        assert (out/file).read_bytes()==(Path('results/n2_reproduction')/file).read_bytes()
+        assert (out/file).read_bytes()==(Path('results/N2/experiments/reproduction')/file).read_bytes()
     print('All summary metrics, trade records, signals, windows, forecasts and daily returns match the previous backtest.')

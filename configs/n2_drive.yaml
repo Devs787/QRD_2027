@@ -90,4 +90,4 @@ trade:
   max_slots: 10
   w_min: 0.25
   w_ref_quantile: 0.55
-out_dir: results/n2_drive
+out_dir: results/N2/experiments/drive

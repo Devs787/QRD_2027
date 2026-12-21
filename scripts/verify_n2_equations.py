@@ -89,8 +89,8 @@ print('Verified OLS, spread targets, delayed updates, bounds, sizing, trade and 
 print(len(conf),'pair-days,',len(sig),'signals,',len(ledger),'trades,',len(pnl),'portfolio days.')
 
 # Published percentages are comparison data only.
-paper=json.loads(Path('N2_workspace/reference/targets.json').read_text())
-bridge=json.loads(Path('results/n2_bridge/n2_verification.json').read_text())
+paper=json.loads(Path('reference/targets.json').read_text())
+bridge=json.loads(Path('results/N2/experiments/bridge/n2_verification.json').read_text())
 records=[]
 for section in ['screening','forecast','regime','conformal','selective','portfolio']:
     for key,ref in paper[section].items():
@@ -112,7 +112,7 @@ print(table.to_string(index=False))
 
 # Check denominator compatibility, without changing predictions or fitting parameters.
 from itertools import product
-prior=pd.read_csv('results/n2_bridge/intervals.csv')
+prior=pd.read_csv('results/N2/experiments/bridge/intervals.csv')
 possible=[]
 for label,frame in [('Current equation run',conf),('Previous bridge',prior)]:
     counts=frame.groupby('regime').size()

@@ -3,12 +3,12 @@ from pathlib import Path
 import json
 import pandas as pd
 import numpy as np
-root=Path('results/n2_joint')
+root=Path('results/N2/experiments/joint')
 d=pd.read_csv(root/'runs.csv')
 assert d.run.is_unique and len(d)==162
 ledger=pd.read_csv(root/'trades.csv')
-paper=json.loads(Path('N2_workspace/reference/targets.json').read_text())
-inferred=pd.read_csv('results/n2_recovered/inferred_matches.csv')
+paper=json.loads(Path('reference/targets.json').read_text())
+inferred=pd.read_csv('results/N2/experiments/recovered/inferred_matches.csv')
 targets={'coverage_pct':paper['conformal']['picp_pct'],'mpiw_bp':int(paper['conformal']['mpiw_bp']),
          'candidates':paper['selective']['candidates']}
 for key,column in zip(['n_trades','win_rate_pct','cum_return_pct','sharpe','max_dd_pct','ann_vol_pct','tx_costs_pct','cagr_pct','gross_return_pct'],

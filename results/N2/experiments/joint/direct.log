@@ -1,0 +1,17 @@
+{
+  "cum_return_pct": 0.14081784972688194,
+  "cagr_pct": 0.013178548035042148,
+  "ann_vol_pct": 0.061232262454148575,
+  "sharpe": 0.21551414285178797,
+  "max_dd_pct": 0.10448698991166738,
+  "n_trades": 3,
+  "win_rate_pct": 100.0,
+  "tx_costs_pct": 0.04006941277100372,
+  "gross_return_pct": 0.18098831094053167,
+  "sharpe_ci": [
+    -0.306072372810369,
+    0.6195505923135796
+  ]
+}
+
+Saved outputs to results/N2/main/

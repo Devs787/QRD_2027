@@ -727,7 +727,7 @@ def main() -> None:
     res = run_n2(cfg_raw)
     print(json.dumps(res["portfolio"], indent=2))
 
-    out_dir = Path(cfg_raw.get("out_dir", "results/n2_paper"))
+    out_dir = Path(cfg_raw.get("out_dir", "results/N2/experiments/reproduction"))
     out_dir.mkdir(parents=True, exist_ok=True)
     with open(out_dir / "n2_verification.json", "w", encoding="utf-8") as f:
         json.dump(res, f, indent=2)

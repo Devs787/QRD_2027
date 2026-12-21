@@ -9,8 +9,8 @@ import pandas as pd
 import numpy as np
 
 root=Path(__file__).resolve().parents[1]
-source=root/'results/racspt_v2/run.py'
-out=root/'results/v2_missing_inputs'
+source=root/'results/RAC-SPT/main/run.py'
+out=root/'results/RAC-SPT/model_records'
 out.mkdir(exist_ok=True)
 calibration=[]
 forecasts=[]

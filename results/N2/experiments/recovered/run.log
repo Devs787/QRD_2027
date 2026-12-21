@@ -1,0 +1,17 @@
+{
+  "cum_return_pct": 0.2478639443110886,
+  "cagr_pct": 0.02318530781915129,
+  "ann_vol_pct": 0.07376690461823468,
+  "sharpe": 0.3146373428644286,
+  "max_dd_pct": 0.10592778861140406,
+  "n_trades": 4,
+  "win_rate_pct": 100.0,
+  "tx_costs_pct": 0.05949176891548151,
+  "gross_return_pct": 0.3073395201749143,
+  "sharpe_ci": [
+    -0.13274808240791988,
+    0.7078502499194161
+  ]
+}
+
+Saved outputs to results/N2/experiments/recovered/

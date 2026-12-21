@@ -8,7 +8,7 @@ import pandas as pd
 import yaml
 from n2_sensitivity import BASE,bridge,load_market,DataCfg,SimpleNamespace,build_n2_windows
 
-ROOT=Path('results/n2_joint')
+ROOT=Path('results/N2/experiments/joint')
 MODES=['regime_pool','separate','v2_shared']
 def config(features,mode,window,gamma,width):
     cfg=deepcopy(BASE)

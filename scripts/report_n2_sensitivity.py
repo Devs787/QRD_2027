@@ -7,7 +7,7 @@ import numpy as np
 import pandas as pd
 from n2_sensitivity import ROOT,CASES
 
-paper=json.loads(Path('N2_workspace/reference/targets.json').read_text())
+paper=json.loads(Path('reference/targets.json').read_text())
 rows=[]
 trade_rows=[]
 all_metrics=[]
@@ -21,7 +21,7 @@ for name,overrides in CASES.items():
     folder=ROOT/name
     d=json.loads((folder/'n2_verification.json').read_text())
     if name=='baseline':
-        prior=json.loads(Path('results/n2_recovered/n2_verification.json').read_text())
+        prior=json.loads(Path('results/N2/experiments/recovered/n2_verification.json').read_text())
         assert d==prior
     with (folder/'verification.txt').open('w') as log:
         subprocess.run([sys.executable,'scripts/verify_n2_equations.py','--config',str(folder/'config.yaml')],stdout=log,check=True)

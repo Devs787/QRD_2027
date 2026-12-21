@@ -4,8 +4,8 @@ import pandas as pd
 import numpy as np
 from collections import deque
 root=Path(__file__).resolve().parents[1]
-out=root/'results/v2_missing_inputs'
-prev=root/'results/racspt_v2/results_rac_spt_v2'
+out=root/'results/RAC-SPT/model_records'
+prev=root/'results/RAC-SPT/main/results_rac_spt_v2'
 cfg=json.loads((out/'settings.json').read_text())
 cal=pd.read_csv(out/'calibration.csv')
 frame=pd.read_csv(out/'forecast_history.csv')

@@ -4,9 +4,9 @@ import json
 import pandas as pd
 import numpy as np
 
-base=Path('results/n2_bridge')
+base=Path('results/N2/experiments/bridge')
 read=lambda path:json.loads(path.read_text())
-paper=read(Path('N2_workspace/reference/targets.json'))
+paper=read(Path('reference/targets.json'))
 paths={'Parameter transfer only':base.parent/'n2_old_v2_params','V2 global':base/'global',
        'Old regime updates':base,'Bear ratio sensitivity':base/'bear_ratio'}
 data={label:read(path/'n2_verification.json') for label,path in paths.items()}
@@ -21,7 +21,7 @@ for label,path in list(paths.items())[1:]:
     assert (s.lower_bound_bp>22).equals(s.accepted)
     assert (t.entry==s.loc[s.accepted,'date'].reset_index(drop=True)).all()
     assert len(daily)==2691
-orig=pd.read_csv('results/v2_repeat/daily.csv')
+orig=pd.read_csv('results/RAC-SPT/verification/daily.csv')
 np.testing.assert_allclose(orig.daily_return,pd.read_csv(base/'global/daily.csv')['return'],atol=1e-12)
 rows=[]
 for group in ('screening','forecast','regime','conformal','selective','portfolio'):

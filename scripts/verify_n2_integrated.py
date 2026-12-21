@@ -6,7 +6,7 @@ import pandas as pd
 import yaml
 cfg=yaml.safe_load(Path('configs/n2_integrated.yaml').read_text())
 out=Path(cfg['out_dir'])
-src=Path('results/v2_missing_inputs')
+src=Path('results/RAC-SPT/model_records')
 def read(folder,name):
     return pd.read_csv(folder/(name+'.csv'))
 def same(a,b):
@@ -26,7 +26,7 @@ daily=read(out,'daily')['return']
 np.testing.assert_allclose(daily.sum(),trades.net_bp.sum()/1e4/cfg['trade']['max_slots'])
 np.testing.assert_allclose(((1+daily).prod()-1)*100,actual['portfolio']['cum_return_pct'])
 print(len(models),'model summaries and',len(signals),'decisions agree. Trade ledger reconciles.')
-paper=json.loads(Path('N2_workspace/reference/targets.json').read_text())
+paper=json.loads(Path('reference/targets.json').read_text())
 rows=[]
 for section in ('screening','forecast','regime','conformal','selective','portfolio'):
     for k,target in paper[section].items():
@@ -37,7 +37,7 @@ for section in ('screening','forecast','regime','conformal','selective','portfol
             rows.append([section,k+suffix,t,x,status])
 pd.DataFrame(rows,columns=['Stage','Metric','Paper','Backtest','Status']).to_csv(out/'comparison.csv',index=False)
 # Table VII inverse estimates are used only in this post-run diagnostic.
-inferred=read(Path('results/n2_recovered'),'inferred_matches')
+inferred=read(Path('results/N2/experiments/recovered'),'inferred_matches')
 audit=signals[signals.accepted].merge(inferred,left_on=['window','pair','date'],right_on=['window','pair','entry'],how='left',suffixes=('','_paper'))
 for i,r in audit.iterrows():
     if pd.isna(r.size_high):

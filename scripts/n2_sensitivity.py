@@ -8,7 +8,7 @@ import numpy as np
 import n2_bridge as bridge
 from run_n2_paper import DataCfg, load_market, build_n2_windows, SimpleNamespace
 
-ROOT=Path('results/n2_sensitivity')
+ROOT=Path('results/N2/experiments/sensitivity')
 BASE=yaml.safe_load(Path('configs/n2_recovered.yaml').read_text())
 # Keep nominal miscoverage constant when testing alternative base quantiles.
 CASES={

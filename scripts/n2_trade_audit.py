@@ -39,7 +39,7 @@ for pair in pairs[pairs.in_v2].itertuples():
 all_events=pd.DataFrame(events)
 all_events.to_csv(root/'possible_entries.csv',index=False)
 # Invert printed size and net bp rounding only after all hypothetical paths are computed.
-ref=json.loads(Path('N2_workspace/reference/targets.json').read_text())
+ref=json.loads(Path('reference/targets.json').read_text())
 found=[]
 for row in ref['trades']:
     subset=all_events[(all_events.window==row['window']) & (all_events.regime==row['regime']) &

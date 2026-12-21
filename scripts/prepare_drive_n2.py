@@ -15,5 +15,5 @@ with (base/'panel.csv').open('w') as stocks,(base/'panel_index.csv').open('w') a
     csv.writer(stocks).writerows(r[:-1] for r in [header,*rows])
     csv.writer(index).writerows([r[0],r[-1]] for r in [header,*rows] if r[-1])
 cfg['data']['cache']=str(base/'panel.csv')
-cfg['out_dir']='results/n2_drive'
+cfg['out_dir']='results/N2/experiments/drive'
 Path('configs/n2_drive.yaml').write_text(yaml.safe_dump(cfg,sort_keys=False))

@@ -91,7 +91,7 @@ trade:
   w_min: 0.25
   w_ref_quantile: 0.5
   epsilon: 1.0e-09
-out_dir: results/n2_paper_v2
+out_dir: results/N2/experiments/paper_v2
 bootstrap_block: 10
 pooled_v2: true
 calibration_mode: v2_shared

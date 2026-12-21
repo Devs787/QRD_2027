@@ -12,10 +12,8 @@ __pycache__/
 !/data/drive_n2/*.csv
 !/data/raw/
 /results/*
-!/results/racspt_v2/
-!/results/v2_repeat/
-!/results/n2_*/
-!/results/v2_missing_inputs/
+!/results/N2/
+!/results/RAC-SPT/
 data_cache/
 practice/
 
@@ -38,10 +36,5 @@ practice/
 .ipynb_checkpoints/
 logs/
 
-# --- paper trading: raw daily price snapshots are large; their sha256 is in each day log ---
-paper_ledger/*/snapshots/
-
-!/results/racspt_v2/run.log
-!/results/v2_missing_inputs/run.log
-
-!/results/n2_*/**/*.log
+!/results/N2/**/*.log
+!/results/RAC-SPT/**/*.log

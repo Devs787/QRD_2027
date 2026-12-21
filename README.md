@@ -1,37 +1,22 @@
-# N2 | Updated research script and RAC-SPT v2
+# N2 and RAC-SPT backtests
 
-[Read the results report](N2_v2_full_results.pdf) or [inspect the performance table](results/racspt_v2/results_rac_spt_v2/step9_performance.csv).
+[Research paper](reference/N2_IEEE-6.pdf) · [RAC-SPT report](results/RAC-SPT/report.pdf) · [N2 comparison with the paper](results/N2/experiments/joint/paper_comparison.csv)
 
-The supplied script uses its default settings and the Drive price panel in data/drive_n2/n2_dataset.csv. N2_workspace/reference contains the paper and published targets for comparison only. The backtest produced four trades. The paper reports three.
+The December 20–21, 2026 implementations share a 20-stock panel and the NIFTY 50 benchmark. Both cover 22 walk-forward windows from January 21, 2016 through December 15, 2026.
 
-## Reproduce RAC-SPT v2 with Python 3.10
+| Implementation | Signals | Trades | Net return | Sharpe | Results |
+|---|---:|---:|---:|---:|---|
+| [N2 research configuration](results/N2/) | 76 | 3 | 0.140818% | 0.216 | [Trades](results/N2/main/n2_trades.csv) · [Metrics](results/N2/main/n2_verification.json) |
+| [RAC-SPT v2 defaults](results/RAC-SPT/) | 75 | 4 | 0.059295% | 0.078 | [Trades](results/RAC-SPT/main/N2_trades_dated.csv) · [Metrics](results/RAC-SPT/main/results_rac_spt_v2/step9_performance.csv) |
 
-Run from the repository root with the project environment activated. These commands replace generated outputs.
+N2 uses a configuration selected after comparing experiments with the published results. The three trades approximate the paper's results. Exact independent replication remains unconfirmed. Both runs have too few trades to establish a reliable performance advantage.
+
+## Reproduce the results
+
+Use Python 3.10 in a virtual environment. From the repository root, install dependencies and follow the [N2 instructions](results/N2/) or [RAC-SPT instructions](results/RAC-SPT/). Reruns replace generated outputs.
 
 ```bash
 python -m pip install -r requirements.txt
-(cd results/racspt_v2 && python prepare.py && python run.py > run.log)
-(cd results/v2_repeat && python verify.py)
-python scripts/recover_v2_inputs.py > results/v2_missing_inputs/run.log
-python scripts/check_v2_inputs.py > results/v2_missing_inputs/checks.txt
 ```
 
-The repeat folder keeps an independent CSV baseline for verification. Its verifier compares tables, derives dated trades and reconstructs daily portfolio returns. The recovery scripts export and check calibration scores, forecasts, adaptive alpha and signal decisions. The PDF summarizes the saved run and is a static report.
-
-## Updated research script
-
-Both implementations share the [Drive inputs](data/drive_n2). Their output folders are separate.
-
-| Run | Script | Results | Trades | Net return |
-|---|---|---|---:|---:|
-| Updated research configuration | [Runner](scripts/run_n2_paper.py) | [Diagnostic run](results/n2_joint/diagnostic) | 3 | 0.140818% |
-| RAC-SPT v2 defaults | [Supplied script](results/racspt_v2/run.py) | [Tables and figures](results/racspt_v2/results_rac_spt_v2) | 4 | 0.059295% |
-
-The three-trade configuration was selected retrospectively using the paper comparison. An independent exact replication remains unconfirmed. See the [baseline](results/n2_recovered), [sensitivity runs](results/n2_sensitivity), [joint experiments](results/n2_joint) and [paper comparison](results/n2_joint/paper_comparison.csv).
-
-Run from the project root after installing requirements. The first command regenerates the diagnostic outputs. The second verifies the stored results and updates comparison tables.
-
-```bash
-OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 PYTHONPATH=src python scripts/run_n2_paper.py --config configs/n2_joint_diagnostic.yaml
-PYTHONPATH=src python scripts/verify_n2_equations.py --config configs/n2_joint_diagnostic.yaml
-```
+The [shared data](data/drive_n2/) includes the price panel, window dates and pair candidates. [Earlier snapshots](data/raw/) support the December 20 reconstruction and the independent input check. The [paper targets](reference/targets.json) support comparisons after backtesting.

@@ -95,5 +95,5 @@ trade:
   max_slots: 10
   w_min: 0.25
   w_ref_quantile: 0.5
-out_dir: results/n2_old_v2_params
+out_dir: results/N2/experiments/old_v2_params
 bootstrap_block: 10
