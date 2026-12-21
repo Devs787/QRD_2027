@@ -1,15 +1,12 @@
-# N2 research backtest
+# N2
 
-[Main results](main/) · [Trade ledger](main/n2_trades.csv) · [Verification](main/checks.txt) · [Configuration](../../configs/n2_joint_diagnostic.yaml)
+[Results](main/) · [Trade ledger](main/n2_trades.csv) · [Daily returns](main/daily.csv) · [Verification](main/checks.txt)
 
-The main run uses regime-specific calibration, a 126-observation window, an adaptation rate of 0.005 and the 25th percentile of interval widths for sizing. These settings were selected retrospectively.
+## Configuration
 
-## Supporting experiments
+N2 calibrates prediction intervals separately by market regime. The [configuration](../../configs/n2_joint_diagnostic.yaml) uses 126 observations, an adaptation rate of 0.005 and the 25th percentile of interval widths for position sizing.
 
-- [Baseline and trade audit](experiments/recovered/) includes dates inferred using published trades.
-- [Sensitivity study](experiments/sensitivity/results.csv) varies individual parameters.
-- [Joint study](experiments/joint/) compares 162 configurations and documents selection of the main run.
-- [Integrated checks](experiments/integrated/) compare the research runner with the supplied RAC-SPT implementation.
+The configuration was selected after comparing runs on this evaluation period with published results. The reported performance is exploratory. The [experiment record](experiments/joint/) documents the selection process.
 
 ## Run from the repository root
 
@@ -19,4 +16,4 @@ python scripts/run_n2_paper.py --config configs/n2_joint_diagnostic.yaml
 python scripts/verify_n2_equations.py --config configs/n2_joint_diagnostic.yaml
 ```
 
-The verifier also reads the stored bridge experiment and paper targets to produce comparison tables.
+The first command generates trading decisions and portfolio returns. The second checks the calculations and writes comparison tables.
