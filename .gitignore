@@ -5,14 +5,16 @@ __pycache__/
 *.egg-info/
 .pytest_cache/
 
-# Only the N2 input and verified v2 outputs belong in Git
+# Shared market inputs and both N2 experiment families
 /data/*
 !/data/drive_n2/
 /data/drive_n2/*
-!/data/drive_n2/n2_dataset.csv
+!/data/drive_n2/*.csv
+!/data/raw/
 /results/*
 !/results/racspt_v2/
 !/results/v2_repeat/
+!/results/n2_*/
 !/results/v2_missing_inputs/
 data_cache/
 practice/
@@ -41,3 +43,5 @@ paper_ledger/*/snapshots/
 
 !/results/racspt_v2/run.log
 !/results/v2_missing_inputs/run.log
+
+!/results/n2_*/**/*.log

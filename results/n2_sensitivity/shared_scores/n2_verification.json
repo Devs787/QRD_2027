@@ -1,0 +1,84 @@
+{
+  "calibration_mode": "separate",
+  "n_windows": 22,
+  "n_obs": 3195,
+  "screening": {
+    "tested": 4180,
+    "corr_passed": 1522,
+    "coint_passed": 127,
+    "pos_beta": 124,
+    "stability_passed": 34,
+    "halflife_passed": 34,
+    "initial_selected": 30,
+    "two_half_coint": 7,
+    "shadow_passed": 7,
+    "n2_selected": 7
+  },
+  "forecast": {
+    "mae_bp": 238.42353620472795,
+    "cal_r2": -0.06243462010960921,
+    "dir_acc_pct": 56.50388291517323
+  },
+  "regime": {
+    "Bull": 46.5414710485133,
+    "Sideways": 33.39593114241002,
+    "Bear": 20.06259780907668
+  },
+  "conformal": {
+    "target_pct": 60.0,
+    "picp_pct": 59.58310774228479,
+    "mpiw_bp": 596.0967790247764,
+    "max_shortfall_pp": 9.206349206349207,
+    "Bear_pct": 57.720588235294116,
+    "Bull_pct": 59.491617090319096,
+    "Sideways_pct": 61.224489795918366
+  },
+  "selective": {
+    "candidates": 77,
+    "executed": 2,
+    "abstained": 75,
+    "exec_rate_pct": 2.5974025974025974,
+    "abstain_rate_pct": 97.40259740259741,
+    "best_lb_bp": 47.86455235419666,
+    "median_lb_bp": -77.72849110467467
+  },
+  "trades": [
+    {
+      "window": 11,
+      "pair": "TCS/HCLTECH",
+      "entry": "2021-09-24",
+      "exit": "2021-10-01",
+      "regime": "Bull",
+      "size": 1.0,
+      "exit_reason": "time-stop",
+      "net_bp": 40.029062729577085,
+      "cost_bp": 20.0
+    },
+    {
+      "window": 12,
+      "pair": "TCS/HCLTECH",
+      "entry": "2022-06-17",
+      "exit": "2022-06-22",
+      "regime": "Bear",
+      "size": 0.4802119521901971,
+      "exit_reason": "take-profit",
+      "net_bp": 100.48309206747193,
+      "cost_bp": 9.604239043803942
+    }
+  ],
+  "portfolio": {
+    "cum_return_pct": 0.1404510991608987,
+    "cagr_pct": 0.013144247218987992,
+    "ann_vol_pct": 0.05468587171560223,
+    "sharpe": 0.24061660652949735,
+    "max_dd_pct": 0.10573010785968062,
+    "n_trades": 2,
+    "win_rate_pct": 100.0,
+    "tx_costs_pct": 0.029604239043803944,
+    "gross_return_pct": 0.17011639384085292,
+    "sharpe_ci": [
+      -0.432932178841427,
+      0.715536319289781
+    ]
+  }
+}

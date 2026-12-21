@@ -1,0 +1,132 @@
+{
+  "n_windows": 22,
+  "n_obs": 3195,
+  "data": {
+    "start": "2014-01-01",
+    "end": "2026-12-15",
+    "oos": "2016-01-21",
+    "panel_sha": "457d17ddb15155e88d4ada507f18306a1f2ab28d8eefabc763a6e005a5dd877c",
+    "index_sha": "7d4e10c8ab8ca10c5cb78c697f2761c773490db5577c3de6a49306d4c5649f65"
+  },
+  "screening": {
+    "tested": 4180,
+    "corr_passed": 1522,
+    "coint_passed": 124,
+    "pos_beta": 122,
+    "stability_passed": 34,
+    "halflife_passed": 34,
+    "initial_selected": 34,
+    "two_half_coint": 8,
+    "shadow_passed": 8,
+    "n2_selected": 8
+  },
+  "forecast": {
+    "mae_bp": 302.00111887876744,
+    "cal_r2": 0.003218798275504753,
+    "dir_acc_pct": 53.099173553719005
+  },
+  "regime": {
+    "Bull": 38.275733927907844,
+    "Bear": 20.624303232998884,
+    "Sideways": 41.09996283909327
+  },
+  "conformal": {
+    "target_pct": 60.0,
+    "picp_pct": 62.396694214876035,
+    "mpiw_bp": 590.8143714692117,
+    "Bear_pct": 55.00000000000001,
+    "Bull_pct": 60.51948051948052,
+    "Sideways_pct": 64.62715105162525,
+    "max_shortfall_pp": 5.45454545454546
+  },
+  "selective": {
+    "candidates": 100,
+    "executed": 4,
+    "abstained": 96,
+    "exec_rate_pct": 4.0,
+    "abstain_rate_pct": 96.0,
+    "best_lb_bp": 17.39252746184834,
+    "median_lb_bp": -97.38852994082998
+  },
+  "trades": [
+    {
+      "window": 8,
+      "entry": "2020-04-08",
+      "exit": "2020-04-16",
+      "pair": "HINDUNILVR.NS-NESTLEIND.NS",
+      "regime": "Sideways",
+      "size": 0.6851013745899026,
+      "side": "SHORT",
+      "exit_reason": "Take-profit",
+      "gross_bp": 291.41643772085564,
+      "net_bp": 271.41643772085564,
+      "cost_bp": 20.0,
+      "port_net_return": 0.0018594777456885287,
+      "port_gross_return": 0.0019964980206065093,
+      "port_cost": 0.00013702027491798054
+    },
+    {
+      "window": 11,
+      "entry": "2021-12-29",
+      "exit": "2022-01-04",
+      "pair": "TCS.NS-HCLTECH.NS",
+      "regime": "Sideways",
+      "size": 0.7931921066542373,
+      "side": "LONG",
+      "exit_reason": "Take-profit",
+      "gross_bp": 153.32290302950904,
+      "net_bp": 133.32290302950904,
+      "cost_bp": 20.0,
+      "port_net_return": 0.0010575067431923487,
+      "port_gross_return": 0.0012161451645231961,
+      "port_cost": 0.00015863842133084747
+    },
+    {
+      "window": 11,
+      "entry": "2022-01-19",
+      "exit": "2022-01-27",
+      "pair": "TCS.NS-HCLTECH.NS",
+      "regime": "Bull",
+      "size": 1.0,
+      "side": "SHORT",
+      "exit_reason": "Time-stop",
+      "gross_bp": -15.699878845080622,
+      "net_bp": -35.699878845080626,
+      "cost_bp": 20.0,
+      "port_net_return": -0.00035699878845080624,
+      "port_gross_return": -0.00015699878845080623,
+      "port_cost": 0.0002
+    },
+    {
+      "window": 13,
+      "entry": "2023-03-03",
+      "exit": "2023-03-10",
+      "pair": "TCS.NS-HCLTECH.NS",
+      "regime": "Bull",
+      "size": 1.0,
+      "side": "LONG",
+      "exit_reason": "Time-stop",
+      "gross_bp": -7.734154224314471,
+      "net_bp": -27.73415422431447,
+      "cost_bp": 20.0,
+      "port_net_return": -0.0002773415422431447,
+      "port_gross_return": -7.734154224314472e-05,
+      "port_cost": 0.0002
+    }
+  ],
+  "portfolio": {
+    "cum_return_pct": 0.22803773140591677,
+    "cagr_pct": 0.02133266759563046,
+    "ann_vol_pct": 0.09546404508792972,
+    "sharpe": 0.22391605024114455,
+    "max_dd_pct": 0.13427834836845567,
+    "n_trades": 4,
+    "win_rate_pct": 50.0,
+    "tx_costs_pct": 0.0695658696248828,
+    "gross_return_pct": 0.29777278185065814,
+    "sharpe_ci": [
+      -0.2500318205707867,
+      0.4958654459087777
+    ]
+  }
+}

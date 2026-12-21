@@ -1,0 +1,35 @@
+baseline verified
+window_63 verified
+window_252 verified
+window_1500 verified
+shared_scores verified
+shared_alpha_scores verified
+gamma_zero verified
+gamma_half verified
+gamma_double verified
+min_group_15 verified
+min_group_60 verified
+width_q25 verified
+width_q75 verified
+normalized verified
+quantiles_10_90 verified
+quantiles_25_75 verified
+           scenario  empty_intervals   mae_bp  picp_pct  mpiw_bp  candidates  executed  win_rate_pct  cum_return_pct  sharpe  max_dd_pct
+              Paper              NaN 132.1000   64.1000 336.0000          76         3      100.0000          0.1440  0.2170      0.1050
+           baseline              0.0 238.4235   59.3665 589.6989          77         4      100.0000          0.2479  0.3146      0.1059
+          window_63              0.0 238.4235   60.9367 615.3132          77         3      100.0000          0.2396  0.3057      0.1059
+         window_252              0.0 238.4235   59.4207 590.2531          77         4      100.0000          0.2479  0.3146      0.1059
+        window_1500              0.0 238.4235   59.2583 587.2671          77         4      100.0000          0.2479  0.3146      0.1059
+      shared_scores              0.0 238.4235   59.5831 596.0968          77         2      100.0000          0.1405  0.2406      0.1057
+shared_alpha_scores              0.0 238.4235   60.5577 610.8840          77         2      100.0000          0.1405  0.2406      0.1057
+         gamma_zero              0.0 238.4235   56.7136 551.3449          76         4      100.0000          0.1934  0.2510      0.1059
+         gamma_half              0.0 238.4235   58.1754 572.8366          77         4      100.0000          0.2484  0.3151      0.1059
+       gamma_double              0.0 238.4235   61.6676 614.3360          77         3      100.0000          0.2396  0.3057      0.1059
+       min_group_15              1.0 238.4235   59.9080      NaN          77         4      100.0000          0.2479  0.3146      0.1059
+       min_group_60              0.0 238.4235   59.0688 582.3176          77         4      100.0000          0.2479  0.3146      0.1059
+          width_q25              0.0 238.4235   59.3665 589.6989          77         4      100.0000          0.2383  0.3049      0.1055
+          width_q75              0.0 238.4235   59.3665 589.6989          77         4      100.0000          0.2494  0.3159      0.1059
+         normalized              0.0 132.6610   59.0958 332.9231          77         4      100.0000          0.2488  0.3154      0.1059
+    quantiles_10_90              0.0 238.4235   60.2870 577.6890          77         1      100.0000          0.1047  0.4533      0.0050
+    quantiles_25_75              0.0 238.4235   59.2041 595.4853          75         3       66.6667          0.0524  0.0960      0.1171
+Fully matching runs: []

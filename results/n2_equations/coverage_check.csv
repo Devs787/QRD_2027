@@ -1,0 +1,4 @@
+Regime,Count,Covered,Paper pct,Lower hits,Lower pct,Upper hits,Upper pct,Possible at 1 decimal
+Bear,262,183,68.8,180,68.70229007633588,181,69.08396946564885,False
+Bull,365,223,61.2,223,61.0958904109589,224,61.36986301369863,False
+Sideways,255,148,65.6,167,65.49019607843137,168,65.88235294117646,False

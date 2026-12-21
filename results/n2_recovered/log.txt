@@ -1,0 +1,16 @@
+Traceback (most recent call last):
+  File "/home/devshreepatle/QRD_2027/scripts/run_n2_paper.py", line 739, in <module>
+    main()
+  File "/home/devshreepatle/QRD_2027/scripts/run_n2_paper.py", line 727, in main
+    res = run_n2(cfg_raw)
+  File "/home/devshreepatle/QRD_2027/scripts/run_n2_paper.py", line 332, in run_n2
+    return run_pooled(cfg_raw, prices, index_prices, windows)
+  File "/home/devshreepatle/QRD_2027/scripts/n2_bridge.py", line 42, in run_pooled
+    return evaluate(cfg,args,runs,reg)
+  File "/home/devshreepatle/QRD_2027/scripts/n2_bridge.py", line 107, in evaluate
+    q=calibrate(pr,args,cfg['calibration_mode'])
+  File "/home/devshreepatle/QRD_2027/scripts/n2_bridge.py", line 60, in calibrate
+    return regime_pool(pr,args)
+  File "/home/devshreepatle/QRD_2027/scripts/n2_bridge.py", line 164, in regime_pool
+    for regime, score in zip(pr['calibration_regimes'],pr['scores']):
+KeyError: 'calibration_regimes'

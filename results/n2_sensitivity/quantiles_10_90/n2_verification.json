@@ -1,0 +1,73 @@
+{
+  "calibration_mode": "regime_pool",
+  "n_windows": 22,
+  "n_obs": 3195,
+  "screening": {
+    "tested": 4180,
+    "corr_passed": 1522,
+    "coint_passed": 127,
+    "pos_beta": 124,
+    "stability_passed": 34,
+    "halflife_passed": 34,
+    "initial_selected": 30,
+    "two_half_coint": 7,
+    "shadow_passed": 7,
+    "n2_selected": 7
+  },
+  "forecast": {
+    "mae_bp": 238.42353620472795,
+    "cal_r2": -0.06243462010960921,
+    "dir_acc_pct": 56.50388291517323
+  },
+  "regime": {
+    "Bull": 46.5414710485133,
+    "Sideways": 33.39593114241002,
+    "Bear": 20.06259780907668
+  },
+  "conformal": {
+    "target_pct": 60.0,
+    "picp_pct": 60.28695181375203,
+    "mpiw_bp": 577.6890477482049,
+    "max_shortfall_pp": 14.76190476190476,
+    "Bear_pct": 59.92647058823529,
+    "Bull_pct": 59.32936722552731,
+    "Sideways_pct": 62.293488824101075
+  },
+  "selective": {
+    "candidates": 77,
+    "executed": 1,
+    "abstained": 76,
+    "exec_rate_pct": 1.2987012987012987,
+    "abstain_rate_pct": 98.7012987012987,
+    "best_lb_bp": 47.14556055872419,
+    "median_lb_bp": -107.78626915885204
+  },
+  "trades": [
+    {
+      "window": 12,
+      "pair": "TCS/HCLTECH",
+      "entry": "2022-06-17",
+      "exit": "2022-06-22",
+      "regime": "Bear",
+      "size": 0.5,
+      "exit_reason": "take-profit",
+      "net_bp": 104.62368919513447,
+      "cost_bp": 10.0
+    }
+  ],
+  "portfolio": {
+    "cum_return_pct": 0.10465345830856787,
+    "cagr_pct": 0.009795678986446177,
+    "ann_vol_pct": 0.021613782384839405,
+    "sharpe": 0.4533003958988341,
+    "max_dd_pct": 0.004999999999999449,
+    "n_trades": 1,
+    "win_rate_pct": 100.0,
+    "tx_costs_pct": 0.01,
+    "gross_return_pct": 0.11462368919513448,
+    "sharpe_ci": [
+      -0.3060723728103689,
+      0.8405888461164542
+    ]
+  }
+}

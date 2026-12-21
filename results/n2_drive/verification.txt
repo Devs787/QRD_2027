@@ -1,0 +1,3 @@
+Drive and previous panel match exactly including missing values.
+Window count 22 Pair rows 4180 max absolute errors {'correlation': 1.887379141862766e-15, 'intercept': 1.9761969838327786e-13, 'beta': 2.886579864025407e-14, 'last_formation_spread': 3.197442310920451e-14}
+All summary metrics, trade records, signals, windows, forecasts and daily returns match the previous backtest.

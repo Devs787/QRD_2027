@@ -1,0 +1,106 @@
+{
+  "calibration_mode": "regime_pool",
+  "n_windows": 22,
+  "n_obs": 3195,
+  "screening": {
+    "tested": 4180,
+    "corr_passed": 1522,
+    "coint_passed": 127,
+    "pos_beta": 124,
+    "stability_passed": 34,
+    "halflife_passed": 34,
+    "initial_selected": 30,
+    "two_half_coint": 7,
+    "shadow_passed": 7,
+    "n2_selected": 7
+  },
+  "forecast": {
+    "mae_bp": 238.42353620472795,
+    "cal_r2": -0.06243462010960921,
+    "dir_acc_pct": 56.50388291517323
+  },
+  "regime": {
+    "Bull": 46.5414710485133,
+    "Sideways": 33.39593114241002,
+    "Bear": 20.06259780907668
+  },
+  "conformal": {
+    "target_pct": 60.0,
+    "picp_pct": 59.36654033567949,
+    "mpiw_bp": 589.6989225054696,
+    "max_shortfall_pp": 17.936507936507933,
+    "Bear_pct": 59.80392156862745,
+    "Bull_pct": 58.30178474851271,
+    "Sideways_pct": 60.932944606414
+  },
+  "selective": {
+    "candidates": 77,
+    "executed": 4,
+    "abstained": 73,
+    "exec_rate_pct": 5.194805194805195,
+    "abstain_rate_pct": 94.8051948051948,
+    "best_lb_bp": 65.14381295698522,
+    "median_lb_bp": -87.46353238772807
+  },
+  "trades": [
+    {
+      "window": 11,
+      "pair": "TCS/HCLTECH",
+      "entry": "2021-09-24",
+      "exit": "2021-10-01",
+      "regime": "Bull",
+      "size": 1.0,
+      "exit_reason": "time-stop",
+      "net_bp": 40.029062729577085,
+      "cost_bp": 20.0
+    },
+    {
+      "window": 12,
+      "pair": "TCS/HCLTECH",
+      "entry": "2022-06-17",
+      "exit": "2022-06-22",
+      "regime": "Bear",
+      "size": 0.4592224791855437,
+      "exit_reason": "take-profit",
+      "net_bp": 96.09109986745489,
+      "cost_bp": 9.184449583710874
+    },
+    {
+      "window": 13,
+      "pair": "TCS/HCLTECH",
+      "entry": "2022-10-03",
+      "exit": "2022-10-11",
+      "regime": "Sideways",
+      "size": 1.0,
+      "exit_reason": "time-stop",
+      "net_bp": 94.9424972223578,
+      "cost_bp": 20.0
+    },
+    {
+      "window": 13,
+      "pair": "TCS/HCLTECH",
+      "entry": "2022-10-21",
+      "exit": "2022-10-31",
+      "regime": "Bull",
+      "size": 0.41361441830505824,
+      "exit_reason": "time-stop",
+      "net_bp": 7.1922396998079305,
+      "cost_bp": 8.272288366101165
+    }
+  ],
+  "portfolio": {
+    "cum_return_pct": 0.23825240190165076,
+    "cagr_pct": 0.022287208528193325,
+    "ann_vol_pct": 0.07317964180263183,
+    "sharpe": 0.3048866468535589,
+    "max_dd_pct": 0.1055204249823305,
+    "n_trades": 4,
+    "win_rate_pct": 100.0,
+    "tx_costs_pct": 0.05745673794981204,
+    "gross_return_pct": 0.29571163746900975,
+    "sharpe_ci": [
+      -0.13680892845698545,
+      0.6921642936186662
+    ]
+  }
+}

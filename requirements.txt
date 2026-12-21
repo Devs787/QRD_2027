@@ -8,3 +8,5 @@ scipy==1.15.3
 statsmodels==0.15.0
 threadpoolctl==3.8.0
 yfinance==1.8.0
+PyYAML==6.0.4
+hmmlearn==0.3.3

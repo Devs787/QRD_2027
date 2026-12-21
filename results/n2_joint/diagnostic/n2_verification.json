@@ -1,0 +1,95 @@
+{
+  "calibration_mode": "regime_pool",
+  "n_windows": 22,
+  "n_obs": 3195,
+  "screening": {
+    "tested": 4180,
+    "corr_passed": 1522,
+    "coint_passed": 127,
+    "pos_beta": 124,
+    "stability_passed": 34,
+    "halflife_passed": 34,
+    "initial_selected": 30,
+    "two_half_coint": 7,
+    "shadow_passed": 7,
+    "n2_selected": 7
+  },
+  "forecast": {
+    "mae_bp": 132.1266669176886,
+    "cal_r2": -0.06287920437549005,
+    "dir_acc_pct": 55.03285543608123
+  },
+  "regime": {
+    "Bull": 46.5414710485133,
+    "Sideways": 33.39593114241002,
+    "Bear": 20.06259780907668
+  },
+  "conformal": {
+    "target_pct": 60.0,
+    "picp_pct": 59.66432051976177,
+    "mpiw_bp": 300.9921393627207,
+    "max_shortfall_pp": 9.206349206349207,
+    "Bear_pct": 60.5392156862745,
+    "Bull_pct": 57.544618712817744,
+    "Sideways_pct": 62.779397473275026
+  },
+  "selective": {
+    "candidates": 76,
+    "executed": 3,
+    "abstained": 73,
+    "exec_rate_pct": 3.9473684210526314,
+    "abstain_rate_pct": 96.05263157894737,
+    "best_lb_bp": 57.813094686782186,
+    "median_lb_bp": -87.20091807545174
+  },
+  "trades": [
+    {
+      "window": 11,
+      "pair": "TCS/HCLTECH",
+      "entry": "2021-09-24",
+      "exit": "2021-10-01",
+      "regime": "Bull",
+      "size": 1.0,
+      "exit_reason": "time-stop",
+      "net_bp": 40.029062729577085,
+      "cost_bp": 20.0
+    },
+    {
+      "window": 12,
+      "pair": "TCS/HCLTECH",
+      "entry": "2022-06-17",
+      "exit": "2022-06-22",
+      "regime": "Bear",
+      "size": 0.35577455920083567,
+      "exit_reason": "take-profit",
+      "net_bp": 74.44489381072842,
+      "cost_bp": 7.115491184016714
+    },
+    {
+      "window": 13,
+      "pair": "TCS/HCLTECH",
+      "entry": "2022-09-30",
+      "exit": "2022-10-10",
+      "regime": "Bull",
+      "size": 0.6476960793493503,
+      "exit_reason": "time-stop",
+      "net_bp": 26.44494162922244,
+      "cost_bp": 12.953921586987004
+    }
+  ],
+  "portfolio": {
+    "cum_return_pct": 0.14081784972688194,
+    "cagr_pct": 0.013178548035042148,
+    "ann_vol_pct": 0.061232262454148575,
+    "sharpe": 0.21551414285178797,
+    "max_dd_pct": 0.10448698991166738,
+    "n_trades": 3,
+    "win_rate_pct": 100.0,
+    "tx_costs_pct": 0.04006941277100372,
+    "gross_return_pct": 0.18098831094053167,
+    "sharpe_ci": [
+      -0.306072372810369,
+      0.6195505923135796
+    ]
+  }
+}

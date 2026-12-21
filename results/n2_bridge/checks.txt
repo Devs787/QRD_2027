@@ -1,0 +1,9 @@
+           sum  count
+Stage                
+conformal    1      7
+forecast     3      3
+portfolio    0     11
+regime       3      3
+screening   10     10
+selective    0      7
+Daily returns and gates verified. Global daily series agrees with supplied v2.
