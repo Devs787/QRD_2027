@@ -1,0 +1,4 @@
+CumRet% 0.05929512152260674
+Sharpe 0.07826262157713056
+MaxDD% 0.11887546795555926
+All CSV tables agree with previous run within numerical tolerance.

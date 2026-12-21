@@ -1,0 +1,8 @@
+3720 calibration rows and 3699 forecasts across 18 fitted windows.
+3694 scored forecasts agree with saved outcomes, predictions, widths and coverage.
+All 75 decisions and 4 trade sizes agree. The full performance table matches.
+      date        pair  alpha  lower_bound_bp  n2_size
+2021-09-24 TCS/HCLTECH  0.360       27.464022 1.000000
+2022-06-17 TCS/HCLTECH  0.420       42.272266 0.371086
+2022-09-30 TCS/HCLTECH  0.334       26.609200 0.735683
+2022-10-13 TCS/HCLTECH  0.306       26.664018 0.786658

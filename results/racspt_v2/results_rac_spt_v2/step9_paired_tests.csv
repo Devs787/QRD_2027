@@ -1,0 +1,4 @@
+Comparator,dSharpe,CI95_low,CI95_high,p_value
+T0 Traditional z-score (existing),0.034,-0.673,0.665,0.92
+R1 RAC-SPT v1 (previous),0.078,-0.373,0.471,0.698
+P random placebo (n = N2 trades),-0.171,-0.714,0.412,0.524

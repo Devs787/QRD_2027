@@ -5,9 +5,16 @@ __pycache__/
 *.egg-info/
 .pytest_cache/
 
-# --- data & results are regenerable; never commit ---
-data/
-results/
+# Only the N2 input and verified v2 outputs belong in Git
+/data/*
+!/data/drive_n2/
+/data/drive_n2/*
+!/data/drive_n2/n2_dataset.csv
+/results/*
+!/results/racspt_v2/
+!/results/v2_repeat/
+!/results/v2_missing_inputs/
+data_cache/
 practice/
 
 # --- secrets ---
@@ -31,3 +38,6 @@ logs/
 
 # --- paper trading: raw daily price snapshots are large; their sha256 is in each day log ---
 paper_ledger/*/snapshots/
+
+!/results/racspt_v2/run.log
+!/results/v2_missing_inputs/run.log

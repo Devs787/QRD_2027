@@ -1,0 +1,2 @@
+# RAC-SPT v2
+run.py is the unmodified attachment. From results/racspt_v2, run prepare.py with the project Python environment to build the local cache from the supplied Drive CSV. Then run run.py with its default parameters. N2_trades_dated.csv adds calendar dates to the script's trade ledger. Net bp already includes position sizing. Portfolio daily contributions are divided by ten slots and compounded.
