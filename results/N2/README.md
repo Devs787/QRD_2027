@@ -1,4 +1,6 @@
-# N2
+# Joint N2 — primary manuscript experiment
+
+The [current manuscript](../../manuscript/QRD2027.pdf) reports this three-trade run. Use the [metrics](main/n2_verification.json) and the Equation run column in [comparison.csv](main/comparison.csv). The Paper column refers to the [earlier draft](../../reference/).
 
 [Results](main/) · [Trade ledger](main/n2_trades.csv) · [Daily returns](main/daily.csv) · [Verification](main/checks.txt)
 

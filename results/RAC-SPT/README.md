@@ -1,4 +1,6 @@
-# RAC-SPT v2
+# RAC-SPT v2 — supplementary comparison
+
+This run produced four trades. For the three trades in the [current manuscript](../../manuscript/QRD2027.pdf), use [Joint N2](../N2/).
 
 [Report](report.pdf) · [Original script](main/run.py) · [Tables and figures](main/results_rac_spt_v2/) · [Dated trades](main/N2_trades_dated.csv)
 

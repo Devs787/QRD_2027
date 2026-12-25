@@ -1,4 +1,12 @@
-# N2 and RAC-SPT
+# Regime-Aware Conformal Selective Pairs Trading
+
+[Current paper](manuscript/QRD2027.pdf) · [LaTeX](manuscript/QRD2027/main.tex) · [Source ZIP](manuscript/QRD2027.zip)
+
+**Joint N2 is the primary manuscript experiment.** Follow the [N2 instructions](results/N2/) with [n2_joint_diagnostic.yaml](configs/n2_joint_diagnostic.yaml) to reproduce the three trades in Table VII. RAC-SPT v2 is a supplementary four-trade comparison.
+
+[Historical targets](reference/) belong to an earlier draft. For current results, see [full-precision metrics](results/N2/main/n2_verification.json) or the Equation run column in [comparison.csv](results/N2/main/comparison.csv).
+
+## Experiments
 
 Both strategies use the same [20-stock panel and NIFTY 50 benchmark](data/drive_n2/) across 22 walk-forward windows from January 21, 2016 through December 15, 2026.
 
