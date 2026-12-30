@@ -1,21 +1,15 @@
-# --- Python ---
+# Python
 .venv/
 __pycache__/
 *.py[cod]
 *.egg-info/
 .pytest_cache/
 
-# Market cache and temporary files
-/data/*
-!/data/drive_n2/
-/data/drive_n2/*
-!/data/drive_n2/n2_dataset.csv
-/results/*
-!/results/RAC-SPT/
-data_cache/
-manuscript/*.zip
+# Rebuilt local price cache & Overleaf zip
+/data/cache/
+/manuscript/*.zip
 
-# --- LaTeX aux ---
+# LaTeX aux
 *.aux
 *.bbl
 *.blg
@@ -26,10 +20,11 @@ manuscript/*.zip
 *.fls
 *.fdb_latexmk
 
-# --- editor / OS ---
+# Keep tracked execution logs linked from results READMEs
+!/results/run.log
+!/results/model_records/run.log
+
+# Editor / OS
 .DS_Store
 .ipynb_checkpoints/
 logs/
-
-!/results/RAC-SPT/run.log
-!/results/RAC-SPT/model_records/run.log

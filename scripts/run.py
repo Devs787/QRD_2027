@@ -857,8 +857,8 @@ def main():
     ap.add_argument("--gb-trees", type=int, default=150)
     ap.add_argument("--boot", type=int, default=1000)
     ap.add_argument("--demo-window", type=int, default=-1)
-    ap.add_argument("--out", default="results_rac_spt_v2")
-    ap.add_argument("--cache", default="data_cache")
+    ap.add_argument("--out", default="results/step_outputs")
+    ap.add_argument("--cache", default="data/cache")
     args, _ = ap.parse_known_args()            # also works inside Jupyter/Colab
     os.makedirs(args.out, exist_ok=True)
     np.random.seed(SEED)
