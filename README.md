@@ -1,22 +1,37 @@
-# Regime-Aware Conformal Selective Pairs Trading
+# Regime-Aware Conformal Selective Pairs Trading (RAC-SPT)
 
-[Current paper](manuscript/QRD2027.pdf) · [LaTeX](manuscript/QRD2027/main.tex) · [Source ZIP](manuscript/QRD2027.zip)
+[Manuscript LaTeX](manuscript/Updated_N2_IEEE/main.tex) · [Manuscript Figures](manuscript/Updated_N2_IEEE/) · [Results & Implementation](results/RAC-SPT/) · [Dataset](data/drive_n2/n2_dataset.csv)
 
-**Joint N2 is the primary manuscript experiment.** Follow the [N2 instructions](results/N2/) with [n2_joint_diagnostic.yaml](configs/n2_joint_diagnostic.yaml) to reproduce the three trades in Table VII. RAC-SPT v2 is a supplementary four-trade comparison.
+**[`results/RAC-SPT/run.py`](results/RAC-SPT/run.py) is the canonical implementation for the manuscript (`manuscript/Updated_N2_IEEE/main.tex`).** All evaluations use the [20-stock NSE panel and NIFTY 50 benchmark](data/drive_n2/n2_dataset.csv) (`3,195` trading days, January 1, 2014 – December 15, 2026) across `22` walk-forward windows, producing **`0.059%` net return (`0.078` Sharpe, `0.119%` MaxDD, `75` candidate signals, `4` executed trades, `56.9% -> 59.0%` PICP, `279 -> 295 bp` MPIW)**.
 
-[Historical targets](reference/) belong to an earlier draft. For current results, see [full-precision metrics](results/N2/main/n2_verification.json) or the Equation run column in [comparison.csv](results/N2/main/comparison.csv).
+## Repository Structure
 
-## Experiments
+| Path | Purpose |
+|---|---|
+| [manuscript/Updated_N2_IEEE/](manuscript/Updated_N2_IEEE/) | IEEE LaTeX source (`main.tex`) and the three paper figures (`rac_spt_pipeline.png`, `QRD_CQR.png`, `QRD_compare_study.png`) |
+| [data/drive_n2/n2_dataset.csv](data/drive_n2/n2_dataset.csv) | Daily adjusted closes for 20 NSE stocks and `^NSEI` (NIFTY 50) |
+| [results/RAC-SPT/](results/RAC-SPT/) | Canonical script (`run.py`), cache builder (`prepare.py`), verifier (`verify.py`), run logs, daily returns (`daily.csv`), dated trades (`N2_trades_dated.csv`), Step 1–9 outputs (`results_rac_spt_v2/`), and exported model arrays (`model_records/`) |
+| [scripts/](scripts/) | Internal calibration/forecast exporter (`recover_v2_inputs.py`) and consistency checker (`check_v2_inputs.py`) |
+| [requirements.txt](requirements.txt) | Pinned Python 3.10 dependencies for reproducible execution |
 
-Both strategies use the same [20-stock panel and NIFTY 50 benchmark](data/drive_n2/) across 22 walk-forward windows from January 21, 2016 through December 15, 2026.
+## Run the Scripts
 
-| Strategy | Signals | Trades | Net return | Sharpe | Review |
-|---|---:|---:|---:|---:|---|
-| [N2](results/N2/) | 76 | 3 | 0.140818% | 0.216 | [Trades](results/N2/main/n2_trades.csv) · [Metrics](results/N2/main/n2_verification.json) |
-| [RAC-SPT v2](results/RAC-SPT/) | 75 | 4 | 0.059295% | 0.078 | [Trades](results/RAC-SPT/main/N2_trades_dated.csv) · [Report](results/RAC-SPT/report.pdf) |
+Use Python 3.10 from the repository root and install [requirements.txt](requirements.txt):
 
-N2 uses [settings selected after reviewing the evaluation results](results/N2/#configuration). RAC-SPT v2 uses its default settings. With only three and four trades, the returns provide limited evidence about relative performance.
+```bash
+python -m venv .venv
+.venv/bin/pip install -r requirements.txt
+```
 
-## Run the strategies
+1. **Run the full RAC-SPT v2 backtest and verify trades and daily returns:**
 
-Use Python 3.10 in a virtual environment. Install dependencies from the repository root with `python -m pip install -r requirements.txt`. Follow the [N2 instructions](results/N2/) or [RAC-SPT instructions](results/RAC-SPT/). Rerunning either strategy replaces its generated outputs.
+```bash
+(cd results/RAC-SPT && ../../.venv/bin/python prepare.py && OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 ../../.venv/bin/python run.py > run.log && ../../.venv/bin/python verify.py > verification.txt)
+```
+
+2. **Export and verify internal calibration, forecast, width, and gate arrays:**
+
+```bash
+.venv/bin/python scripts/recover_v2_inputs.py > results/RAC-SPT/model_records/run.log
+.venv/bin/python scripts/check_v2_inputs.py > results/RAC-SPT/model_records/checks.txt
+```

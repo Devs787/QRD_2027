@@ -1,0 +1,342 @@
+
+==============================================================================================================
+STEP 1: Historical market data (Indian equity prices)
+==============================================================================================================
+Stocks kept: 20 of 20 | days: 3195 | 2014-01-01 -> 2026-12-15 | benchmark: NIFTY 50
+                 Sector  First date  Observations  Last price
+HDFCBANK          Banks  2014-01-01          3195       874.2
+ICICIBANK         Banks  2014-01-01          3195      1667.5
+SBIN              Banks  2014-01-01          3195      1119.4
+KOTAKBANK         Banks  2014-01-01          3195       516.2
+AXISBANK          Banks  2014-01-01          3195      1462.3
+TCS                  IT  2014-01-01          3195      2630.0
+INFY                 IT  2014-01-01          3195      1164.1
+HCLTECH              IT  2014-01-01          3195      1528.8
+RELIANCE         Energy  2014-01-01          3195      1271.0
+ONGC             Energy  2014-01-01          3195       218.0
+NTPC            Utility  2014-01-01          3195       319.0
+HINDUNILVR      Staples  2014-01-01          3195      2180.0
+ITC             Staples  2014-01-01          3195       299.1
+NESTLEIND       Staples  2014-01-01          3195      1288.8
+SUNPHARMA        Pharma  2014-01-01          3195      2042.6
+CIPLA            Pharma  2014-01-01          3195      1523.0
+MARUTI            Autos  2014-01-01          3195     13653.0
+M&M               Autos  2014-01-01          3195      3523.2
+TATASTEEL     Materials  2014-01-01          3195       160.0
+LT          Industrials  2014-01-01          3195      4261.0
+
+First rows of adjusted close prices:
+            HDFCBANK  ICICIBANK    SBIN  KOTAKBANK  AXISBANK     TCS
+Date                                                                
+2014-01-01    148.05     176.03  152.29      71.55    247.41  791.73
+2014-01-02    146.24     172.48  150.35      70.05    243.60  796.77
+2014-01-03    147.59     171.07  148.37      70.56    241.41  817.06
+2014-01-06    147.28     166.90  145.66      70.71    240.53  823.46
+2014-01-07    147.88     168.38  143.35      70.12    236.31  811.16
+   [figure saved: results_rac_spt_v2/step1_prices.png]
+
+Walk-forward: 22 windows (formation 504 days -> trading 126 days)
+  window  0 trading 2016-01-21 | v1 pairs:  1 | v2 pairs:  0 | ok
+  window  1 trading 2016-07-27 | v1 pairs:  1 | v2 pairs:  1 | ok
+  window  2 trading 2017-01-31 | v1 pairs:  0 | v2 pairs:  0 | skipped (no valid pair)
+  window  3 trading 2017-08-03 | v1 pairs:  2 | v2 pairs:  1 | ok
+  window  4 trading 2018-02-05 | v1 pairs:  1 | v2 pairs:  0 | ok
+  window  5 trading 2018-08-07 | v1 pairs:  0 | v2 pairs:  0 | skipped (no valid pair)
+  window  6 trading 2019-02-12 | v1 pairs:  0 | v2 pairs:  0 | skipped (no valid pair)
+  window  7 trading 2019-08-22 | v1 pairs:  1 | v2 pairs:  0 | ok
+  window  8 trading 2020-02-26 | v1 pairs:  2 | v2 pairs:  1 | ok
+  window  9 trading 2020-08-31 | v1 pairs:  3 | v2 pairs:  0 | ok
+  window 10 trading 2021-03-01 | v1 pairs:  2 | v2 pairs:  0 | ok
+  window 11 trading 2021-09-03 | v1 pairs:  2 | v2 pairs:  1 | ok
+  window 12 trading 2022-03-08 | v1 pairs:  3 | v2 pairs:  2 | ok
+  window 13 trading 2022-09-09 | v1 pairs:  3 | v2 pairs:  1 | ok
+  window 14 trading 2023-03-13 | v1 pairs:  1 | v2 pairs:  0 | ok
+  window 15 trading 2023-09-14 | v1 pairs:  1 | v2 pairs:  0 | ok
+  window 16 trading 2024-03-21 | v1 pairs:  1 | v2 pairs:  0 | ok
+  window 17 trading 2024-09-26 | v1 pairs:  3 | v2 pairs:  0 | ok
+  window 18 trading 2025-03-28 | v1 pairs:  1 | v2 pairs:  0 | ok
+  window 19 trading 2025-10-01 | v1 pairs:  0 | v2 pairs:  0 | skipped (no valid pair)
+  window 20 trading 2026-04-08 | v1 pairs:  1 | v2 pairs:  0 | ok
+  window 21 trading 2026-10-09 | v1 pairs:  1 | v2 pairs:  0 | ok
+
+==============================================================================================================
+STEP 2: Candidate pair identification (v1 filters + v2 cost-aware filters)
+==============================================================================================================
+v1 filters per 504-day formation window: corr >= 0.3; Engle-Granger p <= 0.05; beta > 0; beta CV <= 0.3; half-life 2-60 d; best 10 by p, no stock reused.
+v2 adds: cointegration p <= 0.1 in BOTH halves of the window; shadow z-score trades in the window must average >= 1.0 x round-trip cost (22 bp) with >= 3 trades.
+
+ Win Trading starts  tested  corr_ok  coint_ok  beta_pos  beta_stable  hl_ok  v1_selected  v2_both_halves  v2_profitable  v2_selected
+   0     2016-01-21     190       63         3         3            1      1            1               0              0            0
+   1     2016-07-27     190       76         4         3            1      1            1               1              1            1
+   2     2017-01-31     190       76         6         6            0      0            0               0              0            0
+   3     2017-08-03     190       63         7         7            2      2            2               1              1            1
+   4     2018-02-05     190       29         5         5            1      1            1               0              0            0
+   5     2018-08-07     190       20         2         2            0      0            0               0              0            0
+   6     2019-02-12     190       20         2         2            0      0            0               0              0            0
+   7     2019-08-22     190       32         3         3            1      1            1               0              0            0
+   8     2020-02-26     190       48         4         4            2      2            2               1              1            1
+   9     2020-08-31     190      129        11        10            4      4            3               0              0            0
+  10     2021-03-01     190      132         8         8            2      2            2               0              0            0
+  11     2021-09-03     190      138         5         5            2      2            2               1              1            1
+  12     2022-03-08     190      154        35        35            5      5            3               2              2            2
+  13     2022-09-09     190       67         7         7            4      4            3               1              1            1
+  14     2023-03-13     190       70         3         3            1      1            1               0              0            0
+  15     2023-09-14     190       68         5         5            1      1            1               0              0            0
+  16     2024-03-21     190       47         3         3            1      1            1               0              0            0
+  17     2024-09-26     190       49         4         4            3      3            3               0              0            0
+  18     2025-03-28     190       50         2         2            1      1            1               0              0            0
+  19     2025-10-01     190       63         0         0            0      0            0               0              0            0
+  20     2026-04-08     190       69         3         3            1      1            1               0              0            0
+  21     2026-10-09     190       59         5         4            1      1            1               0              0            0
+
+Totals over all windows:
+tested            4180
+corr_ok           1522
+coint_ok           127
+beta_pos           124
+beta_stable         34
+hl_ok               34
+v1_selected         30
+v2_both_halves       7
+v2_profitable        7
+v2_selected          7
+
+Cointegrated at p<=0.05: 127 vs about 76 expected by chance.
+
+Selected pairs, window by window (in_v1 = traditional set, in_v2 = proposed set):
+ Win     Starts                 Pair  beta  corr     p  p_h1  p_h2  half_life  shadow_n  shadow_gross_bp  in_v1  in_v2
+   0 2016-01-21       ICICIBANK/SBIN 0.779 0.654 0.007 0.248 0.032     10.885        13           50.905   True  False
+   1 2016-07-27       ICICIBANK/SBIN 0.842 0.694 0.000 0.001 0.003      7.253        11           43.783   True   True
+   3 2017-08-03       ICICIBANK/SBIN 0.666 0.674 0.025 0.003 0.075     14.027        15          133.050   True   True
+   3 2017-08-03             TCS/INFY 0.256 0.485 0.046 0.250 0.362     19.037        21          136.739   True  False
+   4 2018-02-05   HDFCBANK/KOTAKBANK 1.319 0.546 0.016 0.060 0.241      7.537        18           91.606   True  False
+   7 2019-08-22 HINDUNILVR/NESTLEIND 0.794 0.382 0.005 0.034 0.188      7.902        13           47.655   True  False
+   8 2020-02-26 HINDUNILVR/NESTLEIND 0.639 0.453 0.025 0.002 0.079     10.465        19           44.490   True   True
+   8 2020-02-26   HDFCBANK/KOTAKBANK 0.691 0.510 0.040 0.215 0.379     11.388        15           55.667   True  False
+   9 2020-08-31 HINDUNILVR/NESTLEIND 0.542 0.643 0.004 0.188 0.205      8.865        17           56.578   True  False
+   9 2020-08-31             ONGC/ITC 1.423 0.389 0.007 0.123 0.119      7.805        16          170.816   True  False
+   9 2020-08-31     HCLTECH/RELIANCE 0.494 0.394 0.010 0.010 0.196      9.597        18          101.667   True  False
+  10 2021-03-01             ONGC/ITC 1.552 0.403 0.003 0.032 0.186      7.653        16          130.365   True  False
+  10 2021-03-01 HINDUNILVR/NESTLEIND 0.561 0.651 0.005 0.079 0.145      9.335        15           55.175   True  False
+  11 2021-09-03          TCS/HCLTECH 0.741 0.620 0.009 0.033 0.008      9.040        15          110.039   True   True
+  11 2021-09-03       ICICIBANK/SBIN 0.743 0.718 0.030 0.054 0.457     15.304        19          100.915   True  False
+  12 2022-03-08         ICICIBANK/LT 1.005 0.617 0.001 0.035 0.014      6.180        12          131.538   True   True
+  12 2022-03-08          TCS/HCLTECH 0.765 0.639 0.002 0.035 0.054      8.781        16           79.253   True   True
+  12 2022-03-08    HDFCBANK/AXISBANK 0.713 0.612 0.003 0.019 0.653      9.293        16          123.086   True  False
+  13 2022-09-09          TCS/HCLTECH 0.805 0.627 0.004 0.008 0.018      9.983        13           71.377   True   True
+  13 2022-09-09    HDFCBANK/AXISBANK 0.567 0.506 0.012 0.003 0.276      9.721        15          161.564   True  False
+  13 2022-09-09         ICICIBANK/LT 0.957 0.515 0.023 0.013 0.599     10.574        12           99.591   True  False
+  14 2023-03-13    HDFCBANK/AXISBANK 0.485 0.452 0.018 0.653 0.029     11.796        15          118.142   True  False
+  15 2023-09-14           MARUTI/M&M 0.396 0.486 0.021 0.090 0.383     14.002        17           77.363   True  False
+  16 2024-03-21          TCS/HCLTECH 0.445 0.702 0.042 0.511 0.080     15.335        19           87.573   True  False
+  17 2024-09-26   AXISBANK/TATASTEEL 0.642 0.336 0.017 0.103 0.468     16.082        17            9.552   True  False
+  17 2024-09-26          TCS/HCLTECH 0.576 0.637 0.023 0.234 0.388     14.075        16           29.222   True  False
+  17 2024-09-26        SBIN/RELIANCE 1.328 0.484 0.026 0.010 0.534     14.126        16           32.958   True  False
+  18 2025-03-28   AXISBANK/TATASTEEL 0.570 0.340 0.010 0.162 0.254     15.272        17           33.834   True  False
+  20 2026-04-08   HDFCBANK/ICICIBANK 1.063 0.544 0.047 0.007 0.666     13.577        16           19.231   True  False
+  21 2026-10-09              SBIN/LT 1.607 0.495 0.034 0.133 0.438     14.946        13           92.927   True  False
+   [figure saved: results_rac_spt_v2/step2_pairs.png]
+
+==============================================================================================================
+STEP 3: Spread construction and feature extraction
+==============================================================================================================
+Demo window 21 (trading from 2026-10-09), pair SBIN/LT, hedge ratio beta = 1.607
+Spread  s_t = log(A_t) - beta * log(B_t);  z_t = (s_t - mean_60d) / std_60d  (past data only)
+Target  y_t = (s_(t+h) - s_t) / (1 + beta)  [return on gross exposure, h = 5 days]
+
+Feature sample (first 5 trading days):
+                 s       z     dz1     dz5    absz   vol20    mom5  corr60  ix_ret5  ix_ret20  ix_vol20  regime_score
+Date                                                                                                                 
+2026-10-09 -6.3357  1.0006 -0.3990  0.0568  1.0006  0.0066  0.0004  0.4891   0.0044   -0.0397    0.0087          -1.0
+2026-10-12 -6.3215  1.5242  0.5236  1.2302  1.5242  0.0067  0.0136  0.5113  -0.0086   -0.0486    0.0087          -1.0
+2026-10-13 -6.3256  1.4461 -0.0781  1.3999  1.4461  0.0067  0.0150  0.5166  -0.0024   -0.0293    0.0096          -1.0
+2026-10-14 -6.3133  1.9359  0.4898  1.1107  1.9359  0.0067  0.0104  0.5107   0.0009   -0.0217    0.0093          -1.0
+2026-10-15 -6.3035  2.2558  0.3199  0.8562  2.2558  0.0058  0.0069  0.5179   0.0339   -0.0095    0.0100          -1.0
+
+Feature summary (trading window):
+                mean     std     min     max
+z             0.2616  1.2434 -2.0916  2.3604
+dz1          -0.0584  0.4578 -1.4434  1.1417
+dz5          -0.0834  1.2973 -2.9491  2.2416
+absz          1.0412  0.7122  0.0700  2.3604
+vol20         0.0062  0.0007  0.0047  0.0074
+mom5         -0.0008  0.0166 -0.0358  0.0336
+corr60        0.5909  0.0595  0.4891  0.6707
+ix_ret5       0.0155  0.0236 -0.0174  0.0823
+ix_ret20      0.0498  0.0581 -0.0486  0.1311
+ix_vol20      0.0100  0.0008  0.0084  0.0119
+regime_score  0.1333  0.9195 -1.0000  1.0000
+   [figure saved: results_rac_spt_v2/step3_spread_zscore.png]
+
+==============================================================================================================
+STEP 4: Machine-learning forecasting (RF mean forecast + gradient-boosting quantiles for CQR)
+==============================================================================================================
+Chronological split inside each formation window: first 75% train (h-day embargo), last 25% calibration.
+ Window  n_train  n_cal  MAE_bp  R2_cal  DirAcc  CQR_cov_cal  CQR_width_bp  ystd_bp
+      0      310    124 118.974  -0.086   0.589        0.605       266.594  143.329
+      1      370    124 147.709   0.110   0.645        0.605       322.137  194.903
+      3      740    248 185.242  -0.380   0.472        0.605       348.864  200.916
+      4      370    124  86.105  -0.086   0.540        0.605       222.655  101.506
+      7      370    124  92.753  -0.281   0.476        0.605       223.593  103.609
+      8      740    248 112.302  -0.017   0.488        0.605       244.510  138.854
+      9     1110    372 219.979   0.039   0.567        0.602       414.470  303.819
+     10      740    248 153.377   0.112   0.649        0.605       276.381  218.389
+     11      740    248  92.431  -0.046   0.488        0.601       233.167  111.569
+     12     1110    372 125.730  -0.055   0.535        0.602       226.386  166.537
+     13     1110    372 113.504   0.123   0.586        0.602       250.812  165.420
+     14      370    124 144.848  -0.045   0.573        0.605       288.802  198.099
+     15      370    124 133.497  -0.234   0.637        0.605       283.391  159.921
+     16      370    124 131.307  -0.149   0.435        0.605       278.937  153.038
+     17     1110    372 131.407   0.044   0.589        0.602       261.727  176.417
+     18      370    124 154.865  -0.133   0.524        0.605       322.814  203.289
+     20      370    124 113.828  -0.172   0.468        0.605       197.848  146.180
+     21      370    124 120.424   0.124   0.645        0.605       262.824  163.201
+
+Averages: MAE = 132.1 bp | calibration R2 = -0.063 | direction accuracy = 55.0% | CQR calibration coverage = 60.4% (target 60%)
+   [figure saved: results_rac_spt_v2/step4_forecast.png]
+
+==============================================================================================================
+STEP 5A: Market regime identification (NIFTY 50, causal rules)
+==============================================================================================================
+Bull: close > 200d MA and 63d return > +3% | Bear: close < 200d MA and (63d return < -4% or drawdown > 10%) | else Sideways
+
+Share of days by regime (%):
+Bull        46.5
+Sideways    33.4
+Bear        20.1
+
+Regime share by year (%):
+col_0  Bear  Bull  Sideways
+row_0                      
+2014    0.0  14.0      86.0
+2015   41.0  27.0      33.0
+2016   43.0  44.0      13.0
+2017    2.0  77.0      21.0
+2018   17.0  41.0      41.0
+2019   12.0  53.0      35.0
+2020   37.0  54.0       8.0
+2021    0.0  79.0      21.0
+2022   27.0  38.0      35.0
+2023    7.0  52.0      41.0
+2024    4.0  67.0      28.0
+2025   26.0  45.0      29.0
+2026   44.0  12.0      44.0
+
+==============================================================================================================
+STEP 5B: Static CQR vs Adaptive CQR-ACI (plus v1 residual-ACI)
+==============================================================================================================
+v1: symmetric residual interval, target 90% (alpha_bear 0.05). v2: CQR interval, global target 60%. ACI gamma = 0.01; outcomes enter ACI only after 5 days.
+
+Per-window coverage (PICP) and mean interval width (MPIW), all pair-days:
+        PICP_static_CQR_pct  MPIW_static_CQR_bp  PICP_adaptive_CQR_pct  MPIW_adaptive_CQR_bp  Days
+window                                                                                            
+0                    42.063             258.054                 50.794               314.879   126
+1                    62.698             317.164                 65.079               383.070   126
+3                    53.968             400.029                 57.143               432.239   252
+4                    56.349             255.109                 60.317               260.937   126
+7                    47.619             180.972                 61.111               252.664   126
+8                    45.635             248.040                 55.556               334.753   252
+9                    65.608             373.379                 59.788               347.602   378
+10                   54.762             238.660                 57.143               252.583   252
+11                   51.190             229.654                 56.746               246.377   252
+12                   70.370             272.355                 65.608               251.434   378
+13                   56.614             247.606                 58.730               259.762   378
+14                   60.317             278.862                 58.730               271.631   126
+15                   69.841             279.938                 60.317               230.342   126
+16                   55.556             282.707                 58.730               302.160   126
+17                   55.291             260.970                 58.201               276.271   378
+18                   57.143             321.989                 58.730               324.930   126
+20                   40.476             197.139                 53.175               277.903   126
+21                   67.500             311.402                 67.500               307.775    40
+
+Static vs adaptive CQR by regime:
+          PICP_static_CQR_pct  MPIW_static_CQR_bp  PICP_adaptive_CQR_pct  MPIW_adaptive_CQR_bp  Days
+regime                                                                                              
+Bear                   55.147             265.915                 58.578               293.694   816
+Bull                   57.653             292.428                 58.464               304.723  1849
+Sideways               56.948             263.645                 60.155               279.138  1029
+
+OVERALL static CQR: PICP = 56.9% | MPIW = 279 bp
+OVERALL adaptive CQR-ACI: PICP = 59.0% | MPIW = 295 bp
+Target coverage = 60.0%
+   [figure saved: results_rac_spt_v2/step5_conformal.png]
+   [figure saved: results_rac_spt_v2/step5a_regime.png]
+
+==============================================================================================================
+STEP 6: 'Reliable signal?' -- gate on the calibrated lower bound of the net edge
+==============================================================================================================
+Entry candidates: |z| >= 2.0. Reliable only if the conservative bound of the h-day edge exceeds the round-trip cost + margin = 22.0 bp.
+  R1 (v1): direction x RF forecast - residual-ACI half-width     |   N1/N2 (v2): lower quantile - CQR-ACI correction
+
+           Gate  Candidates  Reliable  Abstain  BestLower_bp  MedianLower_bp  Needed_bp
+   R1 (v1 gate)         432         0      432         -66.5          -276.9       22.0
+N1/N2 (v2 gate)          75         4       71          42.3           -68.3       22.0
+
+v2 gate by window:
+        Candidates  Accepted  BestLower_bp
+window                                    
+1                6         0         -83.9
+3               14         0          -9.1
+8               15         0         -12.3
+11              13         1          27.5
+12              20         1          42.3
+13               7         2          26.7
+   [figure saved: results_rac_spt_v2/step6_gate.png]
+
+==============================================================================================================
+STEP 7: Execute trade (reliable) / Abstain (proposed N2)
+==============================================================================================================
+N2: executed 4 trades; abstained on 71 candidate signals (capital preserved, wait for next opportunity).
+
+Executed trades (first 40):
+ window        pair                        side  size  z_entry regime      reason  net_bp
+     11 TCS/HCLTECH LONG spread (buy A, sell B)  1.00    -2.09   Bull   time-stop   40.03
+     12 TCS/HCLTECH LONG spread (buy A, sell B)  0.37    -2.13   Bear take-profit   77.65
+     13 TCS/HCLTECH LONG spread (buy A, sell B)  0.74    -2.25   Bull   time-stop   30.04
+     13 TCS/HCLTECH LONG spread (buy A, sell B)  0.79    -2.02   Bull   time-stop  -88.17
+
+Exit reasons:
+reason
+time-stop      3
+take-profit    1
+
+==============================================================================================================
+STEP 8: Regime-aware dynamic risk management and monitoring
+==============================================================================================================
+Rules: size = clip(reference CQR width / current CQR width, 0.25, 1); half size in Bear regime; stop-loss |z| >= 4.0; time stop 5 days; idle capital slots earn 0%.
+
+N2 sizes: mean 0.72, min 0.37, max 1.00
+By regime at entry:
+        mean  count
+regime             
+Bear    0.37      1
+Bull    0.84      3
+
+Monitoring: v2 coverage per window (target ~60%). Windows more than 10 points below target: none
+
+==============================================================================================================
+STEP 9: Portfolio performance evaluation  (TRADITIONAL vs PROPOSED, identical trading rules)
+==============================================================================================================
+Out-of-sample 2016-01-21 -> 2026-12-15 | cost 10.0 bp/side | fill delay 0 day(s) | 10 capital slots (idle slots earn 0%)
+
+                            Strategy  CumRet%  CAGR%  Vol%  Sharpe  MaxDD%  Trades  WinRate%  ProfitFactor  Costs%  BeforeCosts%   Sharpe_CI95
+   T0 Traditional z-score (existing)    0.318  0.030 0.728   0.044   2.116     132    50.000         1.039   2.640         2.986 [-0.48, 0.64]
+            R1 RAC-SPT v1 (previous)    0.000  0.000 0.000     NaN   0.000       0       NaN           NaN   0.000         0.000           n/a
+N0 v2 pairs + all signals (ablation)    0.454  0.042 0.315   0.136   0.672      26    61.538         1.314   0.520         0.978 [-0.36, 0.69]
+          N1 v2 pairs + CQR-ACI gate    0.178  0.017 0.091   0.182   0.154       4    75.000         2.588   0.080         0.258 [-0.34, 0.64]
+            N2 RAC-SPT v2 (PROPOSED)    0.059  0.006 0.071   0.078   0.119       4    75.000         1.675   0.058         0.117 [-0.37, 0.47]
+    P random placebo (n = N2 trades)    0.310  0.029 0.116   0.249   0.290       4   100.000           NaN   0.080         0.390 [-0.21, 0.55]
+
+NIFTY 50 buy & hold, same period: CAGR 12.6% | Sharpe 0.82 | vol 16.1%
+
+Paired block-bootstrap test of the Sharpe difference (proposed minus comparator):
+                       Comparator  dSharpe  CI95_low  CI95_high  p_value
+T0 Traditional z-score (existing)    0.034    -0.673      0.665    0.920
+ P random placebo (n = N2 trades)   -0.171    -0.714      0.412    0.524
+
+VERDICT (computed from the numbers above, not pre-written):
+  N2 has a higher Sharpe than the traditional strategy, but the difference is NOT statistically distinguishable from zero -- report it as suggestive only.
+  Caution: only 4 N2 trades -- too few for a reliable Sharpe ratio.
+   [figure saved: results_rac_spt_v2/step9_equity.png]
+
+All tables and figures saved in results_rac_spt_v2/

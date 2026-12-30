@@ -5,7 +5,7 @@ import numpy as np
 from collections import deque
 root=Path(__file__).resolve().parents[1]
 out=root/'results/RAC-SPT/model_records'
-prev=root/'results/RAC-SPT/main/results_rac_spt_v2'
+prev=root/'results/RAC-SPT/results_rac_spt_v2'
 cfg=json.loads((out/'settings.json').read_text())
 cal=pd.read_csv(out/'calibration.csv')
 frame=pd.read_csv(out/'forecast_history.csv')
@@ -42,7 +42,7 @@ detail=sig.merge(frame,on=keys+['regime'],validate='one_to_one',suffixes=('','_t
 assert len(detail)==len(sig)
 edge=1e4*np.where(detail.direction>0,detail.lower,-detail.upper)
 check(edge,detail.lower_bound_bp)
-assert np.array_equal(edge>2*cfg['cost_bps']+cfg['margin_bps'],detail.accepted)
+assert np.array_equal((detail.lower<=detail.upper)&(edge>2*cfg['cost_bps']+cfg['margin_bps']),detail.accepted)
 detail['raw_size']=np.clip(detail.reference_width/np.maximum(detail.width,1e-9),cfg['min_size'],1)
 detail['n2_size']=np.where(detail.accepted,detail.raw_size*np.where(detail.regime=='Bear',.5,1),0)
 trades=pd.read_csv(out/'step7_trades_N2.csv')

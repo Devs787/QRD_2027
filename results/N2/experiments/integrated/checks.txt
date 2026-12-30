@@ -1,8 +1,0 @@
-calibration 3720 rows agree with supplied script
-forecast_history 3699 rows agree with supplied script
-18 model summaries and 75 decisions agree. Trade ledger reconciles.
-      date        pair  lower_bound_bp  threshold_bp     size  size_low  size_high  min_required_width_bp  max_edge_at_inferred_size_bp clears_cost_at_inferred_size
-2021-09-24 TCS/HCLTECH       27.464022          22.0 1.000000  0.999899   1.000000                    NaN                           NaN                          NaN
-2022-06-17 TCS/HCLTECH       42.272266          22.0 0.371086  0.362466   0.362514             312.244981                     38.665637                         True
-2022-09-30 TCS/HCLTECH       26.609200          22.0 0.735683  0.683211   0.683456             366.975767                     13.583189                        False
-2022-10-13 TCS/HCLTECH       26.664018          22.0 0.786658       NaN        NaN                    NaN                           NaN                          NaN

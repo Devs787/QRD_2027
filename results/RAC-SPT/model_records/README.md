@@ -1,11 +1,22 @@
-# Recomputed intermediates from the supplied v2 script
+# `results/RAC-SPT/model_records/` — Exported Model Arrays
 
-The export script captures model arrays in memory while RAC-SPT v2 runs on the shared price panel. The original script stays unchanged.
+Intermediate arrays captured while running [run.py](../run.py) on [n2_dataset.csv](../../../data/drive_n2/n2_dataset.csv).
 
-- calibration.csv contains the 20th and 80th percentile predictions, observed targets and CQR scores for each calibration example.
-- forecast_history.csv records a forecast at each pair-date. Five final outcomes are unavailable because of the five-session horizon. Alpha is updated on maturity with gamma 0.01, clipped to [0.02, 0.90] for the quantile. The maximum pool size is 1500. Alpha is specific to a pair and window, shared across regimes. The alpha and alpha_bear arguments in settings.json refer to v1. N2 uses alpha_v2.
-- reference_widths.csv records the median corrected calibration width per fitted window. Four of 22 windows had no valid pair. CQR_width_bp is in basis points. Other width and score fields use decimal returns normalized by 1 + beta.
-- decision_trace.csv shows all N2 decisions. raw_size is before the Bear multiplier, n2_size is after the multiplier and gate. The original step6 file contains N1 sizes.
-- settings.json records this runtime.
+## Files
 
-From the extracted project root, use the project Python environment and run python scripts/recover_v2_inputs.py then python scripts/check_v2_inputs.py. The latter compares the exports to the previous v2 CSVs.
+- [calibration.csv](calibration.csv) — 20th/80th percentile predictions, observed targets `Y_t = (S_{t+h} - S_t)/(1 + beta)`, and CQR scores (`3,720` rows).
+- [forecast_history.csv](forecast_history.csv) — per-pair-date point forecasts and adaptive `alpha_t` path (`3,699` rows; `3,694` scored, 5 final rows lack matured labels; `maxlen = 1500`, `gamma = 0.01`, quantile clip `[0.02, 0.90]`, pair-level shared `alpha_t`).
+- [reference_widths.csv](reference_widths.csv) — median corrected calibration reference width `W_ref` across the 18 fitted windows.
+- [decision_trace.csv](decision_trace.csv) — all `75` candidate signals (`raw_size` before Bear multiplier; `n2_size` after sizing and gate).
+- [settings.json](settings.json) — runtime hyperparameters and `run.py` SHA-256 (`780a71b1...`).
+- [step6_candidates_v2.csv](step6_candidates_v2.csv), [step7_trades_N2.csv](step7_trades_N2.csv), [step9_performance.csv](step9_performance.csv) — summary tables matching [../results_rac_spt_v2/](../results_rac_spt_v2/).
+- [run.log](run.log) & [checks.txt](checks.txt) — export log and numerical parity check output.
+
+## Run
+
+From the repository root:
+
+```bash
+.venv/bin/python scripts/recover_v2_inputs.py > results/RAC-SPT/model_records/run.log
+.venv/bin/python scripts/check_v2_inputs.py > results/RAC-SPT/model_records/checks.txt
+```

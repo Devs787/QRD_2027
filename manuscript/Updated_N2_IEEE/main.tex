@@ -1,0 +1,1102 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+% The preceding line is only needed to identify funding in the first footnote. If that is unneeded, please comment it out.
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{bbm}
+\usepackage{algorithmic}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\setcounter{dbltopnumber}{2}
+\renewcommand{\dbltopfraction}{0.85}
+\renewcommand{\textfraction}{0.10}
+\def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em
+    T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
+\begin{document}
+
+\title{Regime-Aware Conformal Selective Pairs Trading}
+
+\author{\IEEEauthorblockN{Devshree Patle}
+\IEEEauthorblockA{\textit{EXTC Department} \\
+\textit{SGGSIET}\\
+Nanded, India \\
+2024bec063@sggs.ac.in}
+\and
+\IEEEauthorblockN{Chetan Satpute}
+\IEEEauthorblockA{\textit{CSE Department} \\
+\textit{SGGSIET}\\
+Nanded, India \\
+2024bcs130@sggs.ac.in}
+\and
+\IEEEauthorblockN{Pranjala G. Kolapwar}
+\IEEEauthorblockA{\textit{CSE Department} \\
+\textit{SGGSIET}\\
+Nanded, India \\
+pgkolapwar@sggs.ac.in}
+}
+
+\maketitle
+
+\begin{abstract}
+Conventional pairs-trading strategies often rely on statistical
+thresholds and point forecasts, overlooking predictive uncertainty,
+pair persistence, and changing market conditions. This paper
+proposes Regime-Aware Conformal Selective Pairs Trading (RAC-SPT),
+integrating persistent pair selection, machine-learning-based
+spread forecasting, adaptive conformal prediction, cost-aware
+selective execution, and regime-dependent risk management.
+Candidate pairs are screened using correlation, cointegration,
+hedge-ratio stability, spread half-life, and shadow-trading
+profitability. Random Forest regression forecasts spread
+movements, while gradient-boosting quantile models support
+Conformalized Quantile Regression with Adaptive Conformal
+Inference (CQR-ACI). Trading signals are executed only when
+the conservative prediction bounds indicate an expected
+spread movement exceeding transaction costs; otherwise,
+the system abstains. The complete configuration (N2) further
+adjusts position sizes according to prediction interval width
+and reduces exposure by 50\% during bearish regimes.
+Evaluation on 20 Indian equities across 22 chronological
+walk-forward windows shows that adaptive calibration improves
+empirical prediction interval coverage from 56.9\% to 59.0\%,
+against a 60\% target, while increasing mean interval width
+from 279 to 295 basis points. N2 executes four trades, abstains
+from 94.67\% of candidate signals, and achieves a cumulative
+return of 0.059\%, a Sharpe ratio of 0.078, and a maximum
+drawdown of 0.119\%. The results indicate the feasibility of
+uncertainty-aware selective trading and regime-dependent
+risk control. However, the small trade count, concentration
+in a single pair, and statistically insignificant performance
+comparisons limit conclusions about generalizable
+profitability.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Pairs Trading, Cointegration, Conformalized Quantile Regression,
+Adaptive Conformal Inference, Selective Trading.
+\end{IEEEkeywords}
+
+
+\section{Introduction}
+
+Pairs trading is a quantitative investment strategy that
+exploits temporary price deviations between two
+financial assets exhibiting a historically stable
+relationship. Conventional approaches identify candidate
+pairs, estimate their hedge relationships, construct
+spread series, and generate trading signals when spreads
+deviate from their estimated equilibrium. Gatev
+\textit{et al.} \cite{b1} demonstrated the empirical
+potential of relative-value pairs trading, while
+cointegration-based approaches provided a statistical
+foundation for identifying long-term relationships
+between non-stationary financial time series
+\cite{b2}. Subsequent research has extended statistical
+arbitrage through residual-based modelling, machine
+learning, and alternative pair-selection techniques
+\cite{b7,b8,b14}.
+
+Despite these developments, conventional pairs-trading
+strategies face several challenges in dynamic financial
+markets. First, a relationship identified during the
+formation period may weaken or disappear during
+subsequent trading periods, making persistent pair
+identification important. Second, fixed trading
+thresholds may not adequately capture changes in
+volatility and market conditions. Regime changes can
+alter the statistical behaviour of financial time
+series and influence trading performance \cite{b3,b11}.
+Third, transaction costs can substantially reduce
+the profitability of frequent trading, making
+cost-aware signal evaluation essential \cite{b15}.
+Consequently, pair selection based solely on historical
+correlation or cointegration may not be sufficient
+to identify relationships with practical trading
+potential.
+
+Machine-learning models offer the ability to capture
+nonlinear patterns and complex dependencies in
+financial time series. Methods such as Random Forest
+regression and gradient boosting provide flexible
+approaches to point and quantile forecasting
+\cite{b17,b18,b19}. However, a point prediction alone
+does not quantify the uncertainty associated with an
+individual forecast. This limitation is particularly
+important in trading applications, where an incorrect
+decision can incur transaction costs and capital losses.
+Conformal prediction provides a model-agnostic approach
+to constructing prediction intervals with marginal
+coverage guarantees under exchangeability \cite{b4}.
+Conformalized Quantile Regression (CQR) combines
+quantile regression with conformal calibration to
+produce adaptive-width prediction intervals \cite{b13}.
+Adaptive Conformal Inference (ACI) further adjusts
+the miscoverage level in response to observed
+prediction errors \cite{b5}. Although these methods
+provide useful uncertainty estimates, temporal
+dependence and distribution shifts in financial data
+require empirical assessment of their calibration
+performance.
+
+Another relevant direction is selective prediction,
+in which a model can abstain when its prediction
+does not provide sufficient evidence for a reliable
+decision \cite{b6}. This principle is particularly
+relevant to pairs trading, where executing every
+statistical signal may result in unnecessary
+transaction costs or exposure to uncertain spread
+movements. Incorporating predictive intervals into
+the execution process offers a way to distinguish
+potentially favourable opportunities from signals
+that do not provide sufficient evidence of an
+expected edge after transaction costs. Furthermore,
+combining uncertainty-based position sizing with
+market-regime-dependent exposure adjustment can
+provide an additional mechanism for controlling
+trading risk.
+
+To address these challenges, this paper proposes
+Regime-Aware Conformal Selective Pairs Trading
+(RAC-SPT), an integrated framework combining
+persistent candidate pair identification,
+machine-learning-based spread forecasting, adaptive
+conformal prediction, cost-aware selective execution,
+and dynamic risk management. The pair-selection
+procedure applies statistical relationship tests
+and additional persistence and shadow-trading
+profitability criteria. Random Forest and
+gradient-boosting quantile models estimate future
+spread movements and their predictive uncertainty,
+while CQR-ACI adaptively updates the global
+conformal calibration as corresponding outcomes
+become observable. A cost-aware decision mechanism
+uses the resulting prediction intervals to determine
+long-spread, short-spread, or abstention decisions.
+Market-regime information is incorporated into
+dynamic exposure adjustment and uncertainty-based
+position sizing. Thus, RAC-SPT connects pair
+identification, predictive uncertainty, execution
+selectivity, and risk management within a unified
+walk-forward trading framework.
+
+The main contributions of this work are summarized
+as follows:
+\begin{itemize}
+    \item A systematic pair-identification pipeline that
+    combines statistical screening with additional
+    relationship-persistence and shadow-trading
+    profitability criteria.
+
+    \item An adaptive conformal prediction component
+    integrating quantile-based uncertainty estimation
+    with online calibration updates as future outcomes
+    become observable.
+
+    \item A cost-aware selective execution mechanism
+    that converts predictive intervals into
+    long-spread, short-spread, or abstention decisions
+    according to the estimated trading edge.
+
+    \item A dynamic risk-management mechanism combining
+    conformal interval-width-based position sizing
+    with market-regime-dependent exposure adjustment.
+
+    \item A chronological walk-forward evaluation on
+    20 Indian equities, examining pair selection,
+    forecasting accuracy, conformal calibration,
+    selective execution, and portfolio-level performance.
+\end{itemize}
+
+The remainder of this paper is organized as follows.
+Section~\ref{sec:related} reviews the relevant literature
+on pairs trading, machine-learning-based forecasting,
+conformal prediction, and selective decision-making.
+Section~\ref{sec:proposed} presents the proposed
+RAC-SPT framework. Section~\ref{sec:results} describes
+the experimental evaluation and discusses the
+forecasting, calibration, and trading results.
+Finally, Section~\ref{sec:conclusion} concludes the
+paper and outlines directions for future research.
+
+\section{Related Work}
+\label{sec:related}
+
+\subsection{Statistical and Cointegration-Based Pairs Trading}
+
+Pairs trading exploits temporary price deviations between assets with historically related price movements. Conventional methods identify candidate pairs through price similarity or cointegration and construct mean-reverting spreads. Gatev \textit{et al.} \cite{b1} demonstrated the potential of distance-based pairs trading, while Engle and Granger \cite{b2} established a statistical framework for identifying cointegrating relationships. Krauss \cite{b7} reviewed major statistical arbitrage approaches, and Avellaneda and Lee \cite{b14} investigated mean-reversion-based trading strategies.
+Recent studies have explored machine-learning-based pair identification. Han \textit{et al.} \cite{b8}, for example, investigated unsupervised learning using firm characteristics and historical prices. Despite these advances, correlation and cointegration during formation do not guarantee relationship persistence or profitability after transaction costs. This motivates screening based on hedge-ratio stability, mean-reversion characteristics, and historical trading feasibility.
+
+\subsection{Machine Learning-Based Forecasting and Market Regimes}
+
+Machine-learning methods offer flexible tools for modelling nonlinear financial patterns. Random Forest regression \cite{b17} and gradient boosting \cite{b18} can capture relationships among spread dynamics, asset returns, and market features. Liou \textit{et al.} \cite{b9} explored deep learning for high-frequency spread prediction, while Guo \textit{et al.} \cite{b10} investigated deep reinforcement learning for pairs trading in commodity futures. However, point forecasts do not quantify the uncertainty of predicted spread movements. Quantile regression \cite{b19} addresses this limitation by estimating conditional quantiles.
+Market regimes provide additional context for trading decisions. Hamilton \cite{b3} introduced regime-switching models for non-stationary time series, while Chen \textit{et al.} \cite{b11} studied pairs trading under regime-switching cointegration. Nevertheless, regime identification and point forecasting alone do not establish whether an individual trading opportunity is sufficiently reliable for execution.
+
+\subsection{Conformal Prediction and Adaptive Uncertainty Estimation}
+
+Conformal prediction provides model-agnostic prediction intervals with finite-sample marginal coverage under exchangeability \cite{b4}. Romano \textit{et al.} \cite{b13} introduced Conformalized Quantile Regression (CQR), combining conditional quantile estimation with conformal calibration to accommodate heteroscedasticity.
+Financial time series, however, exhibit temporal dependence and distribution shifts that complicate conventional coverage assumptions. Gibbs and Cand\`es \cite{b5} proposed Adaptive Conformal Inference (ACI), which updates the miscoverage level using observed prediction errors. Zaffran \textit{et al.} \cite{b12} further examined adaptive conformal methods for time-series forecasting. These approaches motivate sequential calibration in financial applications, although empirical coverage must be assessed rather than assumed to hold conditionally across market regimes.
+
+\subsection{Selective Prediction and Cost-Aware Trading}
+
+Selective prediction allows a model to abstain when its predictions are insufficiently reliable. Geifman and El-Yaniv \cite{b6} studied the relationship between prediction risk and the proportion of accepted predictions. This principle is relevant to trading, where executing uncertain signals can increase transaction costs and financial exposure.
+Do and Faff \cite{b15} examined the sensitivity of pairs-trading profits to transaction costs, highlighting the importance of implementation costs in strategy evaluation. Combining predictive uncertainty with cost-aware selection can therefore help distinguish potentially executable opportunities from signals whose estimated trading edge is insufficient.
+
+\subsection{Research Gap and Motivation}
+
+Existing research has advanced pair selection, spread forecasting, regime modelling, conformal prediction, and selective decision-making. However, these components are rarely integrated to jointly address relationship persistence, predictive uncertainty, transaction costs, and market-dependent risk.
+This paper proposes Regime-Aware Conformal Selective Pairs Trading (RAC-SPT), which integrates statistical pair screening, Random Forest spread forecasting, gradient-boosting quantile estimation, and adaptive CQR calibration. Prediction intervals guide cost-aware long, short, or abstention decisions, while market regimes and interval widths inform position sizing and exposure adjustment. Pair selection additionally incorporates relationship stability and shadow-trading profitability criteria.
+RAC-SPT thus formulates pairs trading as an uncertainty-aware selective decision problem and evaluates the integrated framework through a chronological walk-forward design.
+
+
+
+\section{Proposed RAC-SPT Framework}
+\label{sec:proposed}
+
+\subsection{Framework Overview}
+
+The proposed Regime-Aware Conformal Selective Pairs Trading
+(RAC-SPT) framework integrates statistical pair identification,
+machine-learning-based spread forecasting, adaptive conformal
+prediction, cost-aware selective execution, and regime-aware
+risk management. Unlike conventional pairs-trading strategies
+that execute positions based primarily on spread thresholds,
+RAC-SPT evaluates both the predicted trading opportunity and
+its associated uncertainty before committing capital.
+
+The framework consists of five principal stages:
+(i) candidate pair identification,
+(ii) spread construction and forecasting,
+(iii) adaptive conformal uncertainty estimation,
+(iv) cost-aware selective execution, and
+(v) regime-aware position sizing and portfolio evaluation.
+
+As illustrated in Fig.~\ref{fig:pipeline}, the market regime
+provides contextual information to the risk-management module,
+while conformal prediction intervals guide the selective
+execution decision. The calibration mechanism is global in
+the reported implementation; regime-specific calibration is
+not performed.
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=\columnwidth]
+    {rac_spt_pipeline.png}
+    \caption{Architecture of the proposed RAC-SPT framework.
+    Adaptive conformal prediction supports cost-aware selective
+    execution, while market-regime information controls
+    dynamic position sizing and risk management.}
+    \label{fig:pipeline}
+\end{figure}
+
+
+\subsection{Persistent Candidate Pair Identification}
+Let $P_{i,t}$ and $P_{j,t}$ denote the closing prices of
+assets $i$ and $j$. Their log prices and daily log returns
+are defined as
+\begin{equation}
+X_{i,t}=\ln(P_{i,t}), \qquad
+R_{i,t}=X_{i,t}-X_{i,t-1}.
+\end{equation}
+The Pearson return correlation is calculated as
+\begin{equation}
+\rho_{ij}=
+\frac{\operatorname{Cov}(R_i,R_j)}
+{\sigma_{R_i}\sigma_{R_j}}.
+\end{equation}
+Pairs satisfying the initial correlation criterion are
+examined using the Engle--Granger cointegration test.
+The hedge relationship is estimated through
+\begin{equation}
+X_{i,t}=\alpha_{ij}+
+\beta_{ij}X_{j,t}+\epsilon_{ij,t},
+\label{eq:hedge}
+\end{equation}
+where $\alpha_{ij}$ and $\beta_{ij}$ denote the intercept
+and hedge ratio, respectively.
+The candidate-pair selection procedure applies five
+successive filters: return correlation, cointegration,
+positive hedge ratio, hedge-ratio stability, and spread
+half-life. To improve relationship persistence, the
+refined selection procedure additionally requires
+cointegration evidence in both chronological halves
+of the formation window.
+
+Finally, a cost-aware shadow-trading test retains only
+pairs exhibiting an average gross trading opportunity
+at least equal to the round-trip cost threshold and
+at least three shadow trades. All selection criteria
+are evaluated using formation-period information only.
+
+
+\subsection{Spread Construction and Machine Learning Forecasting}
+For each selected asset pair $(i,j)$, the residual
+spread is constructed using the log-price relationship:
+\begin{equation}
+S_t=X_{i,t}-\beta_{ij}X_{j,t},
+\end{equation}
+where $X_{i,t}$ and $X_{j,t}$ denote the log-prices
+of the two assets and $\beta_{ij}$ represents the
+estimated window-level hedge ratio from Eq.~(\ref{eq:hedge}).
+The spread is standardized using its rolling mean and
+standard deviation:
+\begin{equation}
+Z_t=\frac{S_t-\mu_{S,t}}{\sigma_{S,t}},
+\end{equation}
+where the rolling statistics are computed using only
+information available up to time $t$.
+The feature vector incorporates spread dynamics,
+asset returns, pair-relationship characteristics,
+and market information:
+\begin{equation}
+\begin{aligned}
+\mathbf{F}_t=\Big[&Z_t,\Delta Z_t,\Delta_5 Z_t,|Z_t|,
+\frac{\sigma_{20}(\Delta S)_t}{1+\beta_{ij}},\\
+&\frac{\Delta_5 S_t}{1+\beta_{ij}},\rho_{ij,t}^{(60)},
+\Delta_5 J_t,\Delta_{20} J_t,\sigma_{20}(\Delta J)_t,g_t\Big],
+\end{aligned}
+\end{equation}
+where $\Delta_k x_t=x_t-x_{t-k}$, $\Delta=\Delta_1$,
+$J_t=\ln(P_t^M)$, $\sigma_{20}(\cdot)_t$ is the 20-day
+rolling sample standard deviation, $\rho_{ij,t}^{(60)}$ is
+the 60-day rolling return correlation, and $g_t\in\{-1,0,1\}$.
+The forecasting target represents the normalized
+future spread movement over a horizon $h$:
+\begin{equation}
+Y_t=\frac{S_{t+h}-S_t}{1+|\beta_{ij}|}.
+\end{equation}
+A Random Forest regression model estimates the
+conditional mean of the future spread movement:
+\begin{equation}
+\widehat{Y}_t^{RF}=f_{\theta}(\mathbf{F}_t).
+\end{equation}
+
+In parallel, gradient-boosting quantile models estimate
+the conditional lower and upper quantiles of the
+forecast target. The point and quantile predictions
+are subsequently used by the conformal prediction
+module to obtain uncertainty-adjusted prediction
+intervals for selective trading decisions.
+
+\subsection{Adaptive Conformal Uncertainty Estimation}
+Let $\widehat q_{\ell,t}$ and $\widehat q_{u,t}$ denote
+the lower and upper conditional quantile predictions.
+The CQR nonconformity score is
+\begin{equation}
+s_t=\max\{
+\widehat q_{\ell,t}-Y_t,\,
+Y_t-\widehat q_{u,t}
+\}.
+\end{equation}
+Using previously observed and matured calibration
+scores, a calibration adjustment $q_t$ is estimated.
+The resulting prediction interval is
+\begin{equation}
+\mathcal I_t=[L_t,U_t]
+=
+[\widehat q_{\ell,t}-q_t,\,
+\widehat q_{u,t}+q_t].
+\label{eq:cqr}
+\end{equation}
+The interval width, representing predictive uncertainty,
+is:
+\begin{equation}
+W_t=\max(0,\,U_t-L_t).
+\end{equation}
+To adapt to changes in prediction errors, the
+miscoverage level is updated using adaptive conformal
+inference:
+
+\begin{equation}
+\begin{aligned}
+\alpha_t&=\alpha_{t-1}+\gamma
+\left(\alpha-\mathbbm{1}\{Y_{t-h}\notin\mathcal I_{t-h}\}\right),\\
+\tilde{\alpha}_t&=\Pi_{[0.02,\,0.90]}(\alpha_t),
+\end{aligned}
+\label{eq:aci}
+\end{equation}
+where $\alpha$ is the target miscoverage level,
+$\gamma$ is the adaptation rate, $\Pi$ denotes
+projection onto $[0.02,0.90]$ applied when computing
+$q_t=\operatorname{Quantile}_{1-\tilde{\alpha}_t}(\mathcal S_t)$
+(with $\alpha_t=\alpha$ for $t-t_0<h$).
+
+The target coverage is 60\% ($\alpha=0.40$), with
+an adaptation rate of $\gamma=0.01$. Calibration
+scores are incorporated only after the corresponding
+five-day outcomes have matured. The calibration is
+global rather than regime-conditioned. Empirical
+coverage is therefore evaluated across Bull, Bear,
+and Sideways periods without assuming an exact
+conditional coverage guarantee.
+
+
+\subsection{Market Regime Identification}
+
+Market conditions are classified into three regimes:
+\begin{equation}
+G_t\in\{\text{Bull},\text{Bear},\text{Sideways}\}.
+\end{equation}
+The classification uses historical NIFTY~50 benchmark
+information, including its 200-day moving average,
+63-day return, and drawdown:
+{\scriptsize
+\begin{equation}
+G_t=
+\begin{cases}
+\text{Bull},&
+P_t^M>MA_{200,t}
+\ \land\ R_{63,t}>0.03,\\
+\text{Bear},&
+P_t^M<MA_{200,t}
+\ \land\
+(R_{63,t}<-0.04\ \lor\ DD_t>0.10),\\
+\text{Sideways},&\text{otherwise}.
+\end{cases}
+\label{eq:regime}
+\end{equation}
+}
+Here, $P_t^M$ is the benchmark closing value,
+$MA_{200,t}$ is its 200-day moving average,
+$R_{63,t}=P_t^M/P_{t-63}^M-1$ is its 63-day return, and
+$DD_t=1-P_t^M/\max_{0\le k<\min(252,t+1)}P_{t-k}^M$
+is its 252-day rolling drawdown (with $\geq 60$ observations,
+assigning Sideways when $MA_{200,t}$ is undefined). Only information available at
+the decision time is used for regime assignment.
+
+\subsection{Cost-Aware Selective Trading}
+
+RAC-SPT executes a candidate position only when
+the spread-entry condition and the conformal
+uncertainty criterion are simultaneously satisfied.
+Let $[L_t,U_t]$ denote the prediction interval
+for the normalized future spread movement
+$Y_t=(S_{t+h}-S_t)/(1+|\beta_{ij}|)$. The required
+trading-edge threshold is:
+\begin{equation}
+C_t=C_{\mathrm{TC},t}+C_{\mathrm{margin},t},
+\end{equation}
+where the terms represent round-trip transaction
+costs and the required safety margin. In the
+reported experiment, the combined threshold
+is 22 basis points.
+The selective decision is defined as:
+
+{\small
+\begin{equation}
+D_t=
+\begin{cases}
+\text{Long Spread},&
+-Z_{\mathrm{stop}}<Z_t\leq -Z_{\mathrm{entry}}\ \land\ C_t<L_t\leq U_t,\\
+\text{Short Spread},&
+Z_{\mathrm{entry}}\leq Z_t<Z_{\mathrm{stop}}\ \land\ L_t\leq U_t<-C_t,\\
+\text{Abstain},&\text{otherwise},
+\end{cases}
+\label{eq:decision}
+\end{equation}
+}
+where $Z_{\mathrm{entry}}=2$ and $Z_{\mathrm{stop}}=4$.
+
+A long-spread position buys asset $i$ and shorts
+asset $j$ according to the hedge relationship;
+a short-spread position takes the opposite
+exposure. The conservative interval-bound
+conditions ensure that the predicted spread
+movement exceeds the specified cost threshold
+even at the relevant adverse bound. Signals
+that fail either condition are rejected, thereby
+making abstention an explicit capital-preservation
+decision.
+
+
+\subsection{Regime-Aware Dynamic Risk Management}
+
+For accepted trades, position size is adjusted
+according to conformal interval width and market
+regime. Wider prediction intervals indicate
+greater uncertainty and result in lower exposure.
+The uncertainty-based sizing multiplier is:
+\begin{equation}
+\begin{aligned}
+m_t&=\operatorname{clip}\left(
+\frac{W_{\mathrm{ref}}}{\max(W_t,\varepsilon)},
+0.25,1\right),\\
+W_{\mathrm{ref}}&=\operatorname{median}_{k\in\mathcal C_w}
+\left(\widehat q_{u,k}-\widehat q_{\ell,k}+2q_{c,0}\right),
+\end{aligned}
+\end{equation}
+where $W_{\mathrm{ref}}$ is the reference interval
+width on the formation calibration set $\mathcal C_w$
+and $\varepsilon=10^{-9}$ prevents division by zero.
+The regime multiplier is:
+
+
+\begin{equation}
+r(G_t)=
+\begin{cases}
+0.5,&G_t=\text{Bear},\\
+1.0,&G_t\in\{\text{Bull},\text{Sideways}\}.
+\end{cases}
+\end{equation}
+The final position-sizing multiplier is:
+\begin{equation}
+w_t^{\mathrm{final}}=m_t r(G_t).
+\label{eq:sizing}
+\end{equation}
+Thus, N2 reduces exposure when predictive
+uncertainty increases and applies an additional
+50\% reduction during Bear regimes. Trade
+management further incorporates a stop-loss
+at $|Z_t|\geq4$, a maximum holding period
+of five trading days, and a take-profit exit.
+The portfolio permits at most ten concurrent
+capital slots; unused capital earns zero return.
+
+
+\subsection{Walk-Forward Evaluation}
+
+The framework is evaluated using 22 chronological
+walk-forward windows. Each window consists of
+a 504-trading-day formation period followed by
+up to 126 out-of-sample trading days. The
+formation period is divided into 75\% training
+and 25\% calibration observations, with an
+embargo equal to the five-day forecast horizon.
+Pair selection, hedge-ratio estimation, feature
+construction, and model fitting use formation-period
+information only. Calibration observations are
+used only when their corresponding outcomes
+have matured. During out-of-sample evaluation,
+predictions, calibration updates, regime labels,
+and trading decisions use information available
+at each decision time.
+Performance is assessed using cumulative return,
+CAGR, volatility, Sharpe ratio, maximum drawdown,
+win rate, profit factor, PICP, MPIW, execution
+rate, and abstention rate. Transaction costs are included
+in normalized log-spread returns $\Delta S_t/(1+\beta_{ij})$.
+
+
+\subsection{Experimental Configurations and Ablation Design}
+
+To evaluate the contributions of selective execution
+and dynamic risk management, three successive
+configurations of the proposed framework are
+investigated. All configurations employ the same
+refined pair-selection procedure and conventional
+spread-entry conditions.
+
+\begin{itemize}
+
+\item \textbf{N0 -- Refined Pair-Selection Baseline:}
+N0 applies the refined pair-selection procedure
+and executes eligible conventional spread-based
+trading signals without conformal uncertainty
+filtering. It serves as the baseline for evaluating
+the effect of selective execution.
+
+\item \textbf{N1 -- Conformal Selective Configuration:}
+N1 extends N0 by incorporating CQR-ACI prediction
+intervals and the cost-aware selective execution
+mechanism. A candidate signal is executed only
+when its conservative prediction interval indicates
+a favourable spread movement exceeding the
+specified 22-basis-point threshold. Otherwise,
+the system abstains from trading.
+
+\item \textbf{N2 -- Complete RAC-SPT Configuration:}
+N2 extends N1 by incorporating uncertainty-based
+position sizing and regime-dependent exposure
+control. Position size is adjusted inversely to
+the conformal prediction interval width and
+reduced by 50\% during Bear market conditions.
+N2 represents the complete proposed RAC-SPT
+framework.
+
+\end{itemize}
+
+The N0--N1 comparison evaluates the effect of
+conformal uncertainty-based selective execution,
+whereas the N1--N2 comparison examines the
+additional contribution of interval-width-based
+sizing and regime-dependent exposure reduction.
+This progressive evaluation provides an ablation
+analysis of the principal decision mechanisms
+within RAC-SPT.
+
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+% Required packages:
+% \usepackage{graphicx}
+% \usepackage{booktabs}
+% \usepackage{amsmath}
+% \usepackage{multirow}
+% \usepackage{array}
+
+\section{Experimental Results}
+\label{sec:results}
+
+\subsection{Dataset and Experimental Configuration}
+
+RAC-SPT was evaluated using daily adjusted closing prices
+of 20 Indian equities, with the NIFTY~50 as the market
+benchmark. The dataset contains 3,195 observations from
+January 1, 2014, to December 15, 2026. The out-of-sample
+evaluation covers January 21, 2016, to December 15, 2026,
+using 22 chronological walk-forward windows.
+Each window comprises a 504-trading-day formation period
+and up to 126 trading days for evaluation. The formation
+period is divided into 75\% training and 25\% calibration
+data, with a five-day embargo. Pair selection and model
+fitting use formation-period data only, while adaptive
+calibration is updated after the corresponding five-day
+outcomes become available.
+The strategy uses a five-day forecast horizon, a
+$|z_t|\geq 2$ entry threshold, a $|z_t|\geq 4$ stop-loss
+threshold, and a maximum holding period of five trading
+days. Transaction costs are 10 basis points per side,
+with a 22-basis-point cost-and-margin threshold for
+selective execution. The portfolio permits ten concurrent
+capital slots, and idle capital earns zero return.
+The target conformal coverage is 60\%, with an ACI
+learning rate of 0.01.
+
+
+\subsection{Candidate Pair Identification}
+
+The universe of 20 equities generated 190 unique
+candidate pairs per formation window, resulting in
+4,180 pair-window instances across 22 walk-forward
+windows. Table~\ref{tab:pair_funnel} summarizes the
+successive screening stages. Correlation screening
+retained 1,522 instances, of which 127 satisfied
+the Engle--Granger cointegration criterion at the
+5\% significance level. Subsequent positive
+hedge-ratio, hedge-ratio stability, and half-life
+constraints reduced the candidates to 34 instances.
+The conventional selection procedure (v1) retained
+30 instances.
+
+The refined procedure (v2) introduced two additional
+requirements: cointegration evidence in both
+chronological halves of the formation period and
+sufficient shadow-trading profitability relative
+to transaction costs. Consequently, only seven
+pair-window instances qualified, occurring across
+six of the 22 walk-forward windows. No pair satisfied
+the refined criteria in windows beginning in
+March 2023 or later.
+The reduction from 30 to seven instances indicates
+that the additional persistence and profitability
+requirements impose a substantially more selective
+screening process. Although the initial cointegration
+detections provide evidence of candidate long-term
+relationships, multiple pair hypotheses are tested;
+therefore, these detections should not be interpreted
+as statistically significant after multiple-testing
+correction. The additional screening stages provide
+practical filters against relationships that are
+not sufficiently persistent or do not exhibit
+adequate historical trading potential.
+ 
+\begin{table}[!t]
+\centering
+\caption{Candidate Pair Selection Funnel}
+\label{tab:pair_funnel}
+\small
+\begin{tabular}{lr}
+\toprule
+\textbf{Screening Stage} & \textbf{Instances}\\
+\midrule
+All candidate pairs & 4,180\\
+Correlation filter & 1,522\\
+Engle--Granger cointegration & 127\\
+Positive hedge ratio & 124\\
+Stable hedge ratio & 34\\
+Valid half-life & 34\\
+Conventional selection (v1) & 30\\
+Refined selection (v2) & 7\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+\subsection{Spread Forecasting and Conformal Prediction}
+
+The Random Forest point forecaster achieved an MAE of
+132.1 basis points, a calibration $R^2$ of $-0.063$,
+and directional accuracy of 55.0\%. The calibration-set
+CQR coverage was 60.4\%, close to the target coverage
+of 60\%.
+
+Table~\ref{tab:conformal_results} compares static CQR
+and adaptive CQR-ACI on the evaluation data. Adaptive
+calibration increased overall prediction interval
+coverage (PICP) from 56.9\% to 59.0\%, accompanied
+by an increase in mean prediction interval width
+(MPIW) from 279 to 295 basis points~(Fig.~\ref{fig:conformal_intervals}).
+
+\begin{table}[!t]
+\centering
+\caption{Forecasting and Conformal Prediction Results}
+\label{tab:conformal_results}
+\footnotesize
+\renewcommand{\arraystretch}{1.10}
+\begin{tabular}{lcc}
+\toprule
+\textbf{Metric} & \textbf{Static CQR} &
+\textbf{Adaptive CQR-ACI}\\
+\midrule
+Forecast MAE (bp) & \multicolumn{2}{c}{132.1}\\
+Calibration $R^2$ & \multicolumn{2}{c}{$-0.063$}\\
+Directional accuracy (\%) & \multicolumn{2}{c}{55.0}\\
+Calibration-set coverage (\%) & \multicolumn{2}{c}{60.4}\\
+Overall PICP (\%) & 56.9 & 59.0\\
+Overall MPIW (bp) & 279 & 295\\
+\midrule
+\multicolumn{3}{c}{\textbf{Regime-wise conformal performance}}\\
+\midrule
+Bear PICP (\%) & 55.147 & 58.578\\
+Bear MPIW (bp) & 265.915 & 293.694\\
+Bull PICP (\%) & 57.653 & 58.464\\
+Bull MPIW (bp) & 292.428 & 304.723\\
+Sideways PICP (\%) & 56.948 & 60.155\\
+Sideways MPIW (bp) & 263.645 & 279.138\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The market regime distribution was 46.5\% Bull,
+20.1\% Bear, and 33.4\% Sideways. Regimes were
+identified causally using the NIFTY~50 200-day
+moving average, 63-day return, and drawdown.
+Adaptive calibration improved empirical coverage
+across all three regimes, although only the Sideways
+regime exceeded the 60\% target. These results
+represent empirical regime-wise performance and
+do not establish independent conditional coverage
+guarantees.
+The negative calibration $R^2$ and moderate
+directional accuracy indicate limited standalone
+point-forecasting ability. Therefore, the proposed
+trading framework uses conformal prediction bounds
+for selective execution rather than relying solely
+on point forecasts.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]
+{QRD_CQR.png}
+\caption{Comparison of static CQR and adaptive
+CQR-ACI prediction intervals and calibration behaviour.}
+\label{fig:conformal_intervals}
+\end{figure}
+
+
+\subsection{Selective Execution and Risk Management}
+
+A candidate signal was considered when
+$|z_t|\geq 2$. Execution required the conservative
+lower bound of the predicted five-day trading edge
+to exceed the 22-basis-point round-trip cost and
+margin threshold.
+Three configurations were evaluated to examine the
+successive contributions of the proposed framework:
+N0 uses refined pair selection without selective
+execution; N1 adds the CQR-ACI cost-aware gate;
+and N2 further incorporates interval-width-based
+position sizing and a 50\% position-size reduction
+during Bear regimes.
+Table~\ref{tab:configurations} summarizes these
+configurations and their execution outcomes.
+\begin{table}[!t]
+\centering
+\caption{Selective Execution and RAC-SPT Configurations}
+\label{tab:configurations}
+\scriptsize
+\renewcommand{\arraystretch}{1.08}
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lp{3.00cm}rrr@{}}
+\toprule
+\textbf{Config.} & \textbf{Additional mechanism} &
+\textbf{Candidates} & \textbf{Trades} &
+\textbf{Abstention}\\
+\midrule
+N0 & Refined pairs; all signals & -- & 26 & --\\
+N1 & CQR-ACI selective gate & 75 & 4 & 94.67\%\\
+N2 & N1 + interval-width and Bear-regime sizing
+& 75 & 4 & 94.67\%\\
+R1 & Previous residual-interval gate & 432 & 0 & 100\%\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table*}[!t]
+\centering
+\caption{Out-of-Sample Portfolio Performance Comparison}
+\label{tab:portfolio_performance}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lrrrrrrrrrr@{}}
+\toprule
+\textbf{Strategy} & \textbf{CumRet} & \textbf{CAGR} &
+\textbf{Vol.} & \textbf{Sharpe} & \textbf{MaxDD} &
+\textbf{Trades} & \textbf{Win} & \textbf{PF} &
+\textbf{Costs} & \textbf{Before Cost}\\
+& \textbf{(\%)} & \textbf{(\%)} & \textbf{(\%)} &
+& \textbf{(\%)} & & \textbf{(\%)} & &
+\textbf{(\%)} & \textbf{(\%)}\\
+\midrule
+Traditional z-score & 0.318 & 0.030 & 0.728 & 0.044 &
+2.116 & 132 & 50.00 & 1.039 & 2.640 & 2.986\\
+N0 & 0.454 & 0.042 & 0.315 & 0.136 &
+0.672 & 26 & 61.54 & 1.314 & 0.520 & 0.978\\
+N1 & 0.178 & 0.017 & 0.091 & 0.182 &
+0.154 & 4 & 75.00 & 2.588 & 0.080 & 0.258\\
+N2 (Proposed) & 0.059 & 0.006 & 0.071 & 0.078 &
+0.119 & 4 & 75.00 & 1.675 & 0.058 & 0.117\\
+Random placebo & 0.310 & 0.029 & 0.116 & 0.249 &
+0.290 & 4 & 100.00 & -- & 0.080 & 0.390\\
+\bottomrule
+\end{tabular*}
+\end{table*}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.70\textwidth]
+{QRD_compare_study.png}
+\caption{Out-of-sample cumulative net returns and
+drawdown trajectories for the traditional strategy,
+RAC-SPT configurations, and random placebo.}
+\label{fig:equity_curves}
+\end{figure*}
+
+The CQR-ACI gate accepted four of 75 candidate
+signals, resulting in a 5.33\% execution rate and
+94.67\% abstention. The earlier residual-interval
+gate (R1) accepted none of its 432 candidates.
+This R1 comparison is descriptive because its
+target coverage and pair-selection configuration
+differ from those of N1 and N2.
+For N2, the position-size multiplier was calculated
+as the ratio of reference to current conformal
+interval width, clipped to $[0.25,1.0]$. The
+resulting position size was further reduced by
+50\% during Bear regimes. The four executed trades
+had a mean position size of 0.72 and all involved
+the TCS/HCLTECH pair. Three exited through the
+five-day time-stop and one through take-profit.
+This concentration is an important limitation
+when interpreting the portfolio results.
+
+
+\subsection{Comparative Portfolio Performance}
+
+Table~\ref{tab:portfolio_performance} compares the
+traditional z-score strategy, the successive RAC-SPT
+configurations, and a four-trade random
+placebo~(Fig.~\ref{fig:equity_curves}).
+N0 achieved the highest cumulative return among
+the RAC-SPT configurations (0.454\%) with 26 trades.
+Adding selective execution in N1 reduced the number
+of trades to four, volatility from 0.315\% to 0.091\%,
+and maximum drawdown from 0.672\% to 0.154\%.
+Compared with N1, N2 further reduced volatility
+from 0.091\% to 0.071\% and maximum drawdown
+from 0.154\% to 0.119\%. However, cumulative return
+decreased from 0.178\% to 0.059\%, and the Sharpe
+ratio declined from 0.182 to 0.078. Thus, the
+additional N2 risk controls reduced observed
+exposure and drawdown but did not improve
+risk-adjusted return.
+
+A paired block-bootstrap comparison of Sharpe ratios
+did not establish statistically significant superiority
+of N2. The differences between N2 and the traditional
+strategy and the random placebo were 0.034 and
+$-0.171$, respectively (R1 executed zero trades, leaving
+its Sharpe ratio undefined). Their corresponding
+95\% confidence intervals were $[-0.673,0.665]$ and
+$[-0.714,0.412]$, with $p$-values of 0.920 and 0.524,
+respectively. All confidence intervals include zero.
+For context, the NIFTY~50 buy-and-hold benchmark
+recorded a CAGR of 12.6\%, a Sharpe ratio of 0.82,
+and volatility of 16.1\%. This is a contextual
+comparison rather than a risk-matched benchmark,
+given the different exposure characteristics.
+
+Overall, the results demonstrate the feasibility of
+integrating persistent pair selection, adaptive
+conformal uncertainty estimation, cost-aware
+abstention, and regime-aware position sizing.
+However, the four executed trades, their concentration
+in a single pair, and the absence of statistically
+significant performance differences limit claims
+of trading superiority. Broader-universe testing,
+repeated matched-placebo experiments, and realistic
+execution-cost and delay modelling remain necessary~\cite{b16}.
+
+
+
+\section{Conclusion}
+\label{sec:conclusion}
+
+This paper proposed RAC-SPT, a Regime-Aware Conformal
+Selective Pairs Trading framework that integrates persistent
+pair selection, machine-learning-based spread forecasting,
+adaptive conformal prediction, cost-aware selective execution,
+and regime-dependent dynamic risk management. Evaluated
+through 22 chronological walk-forward windows on 20 Indian
+equities, the framework applied progressively stricter
+selection criteria to 4,180 pair-window candidates, retaining
+seven pair-window instances that satisfied the persistence
+and shadow-trading profitability requirements. Adaptive
+CQR-ACI improved empirical prediction interval coverage
+from 56.9\% to 59.0\%, approaching the target coverage of
+60\%. The successive experimental configurations highlighted
+the effect of uncertainty-aware trade selection: N0 executed
+26 trades, whereas N1 reduced execution to four through
+conformal interval-based filtering. The complete RAC-SPT
+configuration (N2), incorporating interval-width-based
+position sizing and Bear-regime exposure reduction, achieved
+a cumulative return of 0.059\%, a Sharpe ratio of 0.078,
+and a maximum drawdown of 0.119\%. Relative to N1, N2
+further reduced volatility and drawdown, although these
+reductions were accompanied by lower cumulative return
+and Sharpe ratio. Overall, the results demonstrate the
+feasibility of combining predictive uncertainty, transaction
+costs, and market-regime information within a unified
+selective pairs-trading framework, while highlighting the
+trade-off between execution selectivity and portfolio
+performance. However, the small number of executed trades,
+their concentration in a single pair, and the absence of
+statistically significant evidence of trading superiority
+limit the generalizability of the findings. Future research
+will extend the evaluation to broader and cross-market
+universes, repeated placebo experiments, realistic execution
+constraints, and component-wise ablations to assess the
+robustness and individual contributions of the proposed
+framework.
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{thebibliography}{99}
+
+\bibitem{b1}
+E. Gatev, W. N. Goetzmann, and K. G. Rouwenhorst,
+``Pairs trading: Performance of a relative-value arbitrage rule,''
+\textit{The Review of Financial Studies}, vol. 19, no. 3,
+pp. 797--827, 2006.
+
+\bibitem{b2}
+R. F. Engle and C. W. J. Granger,
+``Co-integration and error correction: Representation, estimation, and testing,''
+\textit{Econometrica}, vol. 55, no. 2, pp. 251--276, 1987.
+
+\bibitem{b3}
+J. D. Hamilton,
+``A new approach to the economic analysis of nonstationary time series and the business cycle,''
+\textit{Econometrica}, vol. 57, no. 2, pp. 357--384, 1989.
+
+\bibitem{b4}
+V. Vovk, A. Gammerman, and G. Shafer,
+\textit{Algorithmic Learning in a Random World}.
+New York, NY, USA: Springer, 2005.
+
+\bibitem{b5}
+I. Gibbs and E. Cand\`es,
+``Adaptive conformal inference under distribution shift,''
+in \textit{Advances in Neural Information Processing Systems},
+vol. 34, pp. 1660--1672, 2021.
+
+\bibitem{b6}
+Y. Geifman and R. El-Yaniv,
+``Selective classification for deep neural networks,''
+in \textit{Advances in Neural Information Processing Systems},
+vol. 30, pp. 4878--4888, 2017.
+
+\bibitem{b7}
+C. Krau\ss,
+``Statistical arbitrage pairs trading strategies: Review and outlook,''
+\textit{Journal of Economic Surveys}, vol. 31, no. 2,
+pp. 513--545, 2017.
+doi: 10.1111/joes.12153.
+
+\bibitem{b8}
+C. Han, Z. He, and A. J. W. Toh,
+``Pairs trading via unsupervised learning,''
+\textit{European Journal of Operational Research},
+vol. 307, no. 2, pp. 929--947, 2023.
+doi: 10.1016/j.ejor.2022.09.041.
+
+\bibitem{b9}
+J.-H. Liou, Y.-T. Liu, and L.-C. Cheng,
+``Price spread prediction in high-frequency pairs trading using deep learning architectures,''
+\textit{International Review of Financial Analysis},
+vol. 96, Art. no. 103793, 2024.
+
+\bibitem{b10}
+M. Guo, J. Liu, Z. Luo, and X. Han,
+``Deep reinforcement learning for pairs trading: Evidence from China black series futures,''
+\textit{International Review of Economics \& Finance},
+vol. 93, Part B, pp. 981--993, 2024.
+
+\bibitem{b11}
+K. Chen, M. C. Chiu, and H. Y. Wong,
+``Time-consistent mean-variance pairs-trading under regime-switching cointegration,''
+\textit{SIAM Journal on Financial Mathematics}, 2019.
+
+\bibitem{b12}
+M. Zaffran, O. F\'eron, Y. Goude, J. Josse, and A. Dieuleveut,
+``Adaptive conformal predictions for time series,''
+in \textit{Proceedings of the 39th International Conference on Machine Learning},
+PMLR, vol. 162, pp. 25834--25866, 2022.
+
+\bibitem{b13}
+Y. Romano, E. Patterson, and E. J. Cand\`es,
+``Conformalized quantile regression,''
+in \textit{Advances in Neural Information Processing Systems},
+vol. 32, pp. 3538--3548, 2019.
+
+\bibitem{b14}
+M. Avellaneda and J.-H. Lee,
+``Statistical arbitrage in the US equities market,''
+\textit{Quantitative Finance}, vol. 10, no. 7,
+pp. 761--782, 2010.
+doi: 10.1080/14697680903124632.
+\bibitem{b15}
+B. Do and R. Faff,
+``Are pairs trading profits robust to trading costs?''
+\textit{Journal of Financial Research}, vol. 35, no. 2,
+pp. 261--287, 2012.
+doi: 10.1111/j.1475-6803.2012.01317.x.
+\bibitem{b16}
+D. H. Bailey, J. M. Borwein, M. L\'opez de Prado,
+and Q. J. Zhu,
+``The probability of backtest overfitting,''
+\textit{The Journal of Computational Finance},
+vol. 20, no. 4, pp. 39--69, 2017.
+doi: 10.21314/JCF.2016.322.
+\bibitem{b17}
+L. Breiman,
+``Random forests,''
+\textit{Machine Learning}, vol. 45, pp. 5--32, 2001.
+doi: 10.1023/A:1010933404324.
+\bibitem{b18}
+J. H. Friedman,
+``Greedy function approximation: A gradient boosting machine,''
+\textit{The Annals of Statistics}, vol. 29, no. 5,
+pp. 1189--1232, 2001.
+doi: 10.1214/aos/1013203451.
+\bibitem{b19}
+R. Koenker and G. Bassett, Jr.,
+``Regression quantiles,''
+\textit{Econometrica}, vol. 46, no. 1,
+pp. 33--50, 1978.
+doi: 10.2307/1913643.
+
+\end{thebibliography}
+
+\end{document}

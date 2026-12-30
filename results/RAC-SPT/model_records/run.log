@@ -33,7 +33,7 @@ Date
 2014-01-03    147.59     171.07  148.37      70.56    241.41  817.06
 2014-01-06    147.28     166.90  145.66      70.71    240.53  823.46
 2014-01-07    147.88     168.38  143.35      70.12    236.31  811.16
-   [figure saved: /tmp/tmp19c5gjom/step1_prices.png]
+   [figure saved: /tmp/tmpy03pdwme/step1_prices.png]
 
 Walk-forward: 22 windows (formation 504 days -> trading 126 days)
   window  0 trading 2016-01-21 | v1 pairs:  1 | v2 pairs:  0 | ok
@@ -135,7 +135,7 @@ Selected pairs, window by window (in_v1 = traditional set, in_v2 = proposed set)
   18 2025-03-28   AXISBANK/TATASTEEL 0.570 0.340 0.010 0.162 0.254     15.272        17           33.834   True  False
   20 2026-04-08   HDFCBANK/ICICIBANK 1.063 0.544 0.047 0.007 0.666     13.577        16           19.231   True  False
   21 2026-10-09              SBIN/LT 1.607 0.495 0.034 0.133 0.438     14.946        13           92.927   True  False
-   [figure saved: /tmp/tmp19c5gjom/step2_pairs.png]
+   [figure saved: /tmp/tmpy03pdwme/step2_pairs.png]
 
 ==============================================================================================================
 STEP 3: Spread construction and feature extraction
@@ -166,7 +166,7 @@ ix_ret5       0.0155  0.0236 -0.0174  0.0823
 ix_ret20      0.0498  0.0581 -0.0486  0.1311
 ix_vol20      0.0100  0.0008  0.0084  0.0119
 regime_score  0.1333  0.9195 -1.0000  1.0000
-   [figure saved: /tmp/tmp19c5gjom/step3_spread_zscore.png]
+   [figure saved: /tmp/tmpy03pdwme/step3_spread_zscore.png]
 
 ==============================================================================================================
 STEP 4: Machine-learning forecasting (RF mean forecast + gradient-boosting quantiles for CQR)
@@ -193,7 +193,7 @@ Chronological split inside each formation window: first 75% train (h-day embargo
      21      370    124 120.424   0.124   0.645        0.605       262.824  163.201
 
 Averages: MAE = 132.1 bp | calibration R2 = -0.063 | direction accuracy = 55.0% | CQR calibration coverage = 60.4% (target 60%)
-   [figure saved: /tmp/tmp19c5gjom/step4_forecast.png]
+   [figure saved: /tmp/tmpy03pdwme/step4_forecast.png]
 
 ==============================================================================================================
 STEP 5A: Market regime identification (NIFTY 50, causal rules)
@@ -242,7 +242,7 @@ window
 12                   70.370             272.355                 65.608               251.434   378
 13                   56.614             247.606                 58.730               259.762   378
 14                   60.317             278.862                 58.730               271.631   126
-15                   69.841             279.938                 60.317               230.237   126
+15                   69.841             279.938                 60.317               230.342   126
 16                   55.556             282.707                 58.730               302.160   126
 17                   55.291             260.970                 58.201               276.271   378
 18                   57.143             321.989                 58.730               324.930   126
@@ -254,13 +254,13 @@ Static vs adaptive CQR by regime:
 regime                                                                                              
 Bear                   55.147             265.915                 58.578               293.694   816
 Bull                   57.653             292.428                 58.464               304.723  1849
-Sideways               56.948             263.645                 60.155               279.125  1029
+Sideways               56.948             263.645                 60.155               279.138  1029
 
 OVERALL static CQR: PICP = 56.9% | MPIW = 279 bp
 OVERALL adaptive CQR-ACI: PICP = 59.0% | MPIW = 295 bp
 Target coverage = 60.0%
-   [figure saved: /tmp/tmp19c5gjom/step5_conformal.png]
-   [figure saved: /tmp/tmp19c5gjom/step5a_regime.png]
+   [figure saved: /tmp/tmpy03pdwme/step5_conformal.png]
+   [figure saved: /tmp/tmpy03pdwme/step5a_regime.png]
 
 ==============================================================================================================
 STEP 6: 'Reliable signal?' -- gate on the calibrated lower bound of the net edge
@@ -281,7 +281,7 @@ window
 11              13         1          27.5
 12              20         1          42.3
 13               7         2          26.7
-   [figure saved: /tmp/tmp19c5gjom/step6_gate.png]
+   [figure saved: /tmp/tmpy03pdwme/step6_gate.png]
 
 ==============================================================================================================
 STEP 7: Execute trade (reliable) / Abstain (proposed N2)
@@ -332,12 +332,11 @@ NIFTY 50 buy & hold, same period: CAGR 12.6% | Sharpe 0.82 | vol 16.1%
 Paired block-bootstrap test of the Sharpe difference (proposed minus comparator):
                        Comparator  dSharpe  CI95_low  CI95_high  p_value
 T0 Traditional z-score (existing)    0.034    -0.673      0.665    0.920
-         R1 RAC-SPT v1 (previous)    0.078    -0.373      0.471    0.698
  P random placebo (n = N2 trades)   -0.171    -0.714      0.412    0.524
 
 VERDICT (computed from the numbers above, not pre-written):
   N2 has a higher Sharpe than the traditional strategy, but the difference is NOT statistically distinguishable from zero -- report it as suggestive only.
   Caution: only 4 N2 trades -- too few for a reliable Sharpe ratio.
-   [figure saved: /tmp/tmp19c5gjom/step9_equity.png]
+   [figure saved: /tmp/tmpy03pdwme/step9_equity.png]
 
-All tables and figures saved in /tmp/tmp19c5gjom/
+All tables and figures saved in /tmp/tmpy03pdwme/

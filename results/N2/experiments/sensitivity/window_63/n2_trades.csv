@@ -1,4 +1,0 @@
-window,pair,entry,exit,regime,size,exit_reason,net_bp,cost_bp
-11,TCS/HCLTECH,2021-09-24,2021-10-01,Bull,1.0,time-stop,40.029062729577085,20.0
-12,TCS/HCLTECH,2022-06-17,2022-06-22,Bear,0.5,take-profit,104.62368919513447,10.0
-13,TCS/HCLTECH,2022-10-03,2022-10-11,Sideways,1.0,time-stop,94.9424972223578,20.0

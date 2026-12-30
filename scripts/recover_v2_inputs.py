@@ -9,7 +9,7 @@ import pandas as pd
 import numpy as np
 
 root=Path(__file__).resolve().parents[1]
-source=root/'results/RAC-SPT/main/run.py'
+source=root/'results/RAC-SPT/run.py'
 out=root/'results/RAC-SPT/model_records'
 out.mkdir(exist_ok=True)
 calibration=[]
@@ -37,7 +37,7 @@ def capture(w,frames,ca,yca,pred_ca,lo_c,hi_c,E,qc0,wref,pdata,args):
         forecasts.append(pd.DataFrame(dict(window=w['id'],pair=p['name'],date=p['dates'],in_v2=p['in_v2'],
             regime=p['regime'],outcome=p['y'],forecast=p['yhat'],q_low=p['lo'],q_high=p['hi'],
             alpha=p['alpha_t'],alpha_used=np.clip(p['alpha_t'],.02,.90),correction=p['qc'],
-            lower=lo,upper=hi,width=hi-lo,reference_width=p['wref'],z=p['frame'].z.values)))
+            lower=lo,upper=hi,width=np.maximum(0.0,hi-lo),reference_width=p['wref'],z=p['frame'].z.values)))
     (out/'settings.json').write_text(json.dumps({**vars(args),'out':'temporary','cache':'Drive CSV',
         'seed':ns['SEED'],'features':ns['FEATURES'],'python':platform.python_version(),
         'versions':{pkg:version(pkg) for pkg in ('pandas','numpy','scikit-learn','scipy','statsmodels')},

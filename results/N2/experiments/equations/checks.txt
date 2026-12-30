@@ -1,7 +1,0 @@
-Verified OLS, spread targets, delayed updates, bounds, sizing, trade and daily returns.
-882 pair-days, 69 signals, 4 trades, 2691 portfolio days.
-  Regime  Count  Covered  Paper pct  Lower hits  Lower pct  Upper hits  Upper pct  Possible at 1 decimal
-    Bear    262      183       68.8         180  68.702290         181  69.083969                  False
-    Bull    365      223       61.2         223  61.095890         224  61.369863                  False
-Sideways    255      148       65.6         167  65.490196         168  65.882353                  False
-[['Current equation run', 7, 882, 262, 365, 255, 0], ['Previous bridge', 30, 3694, 816, 1849, 1029, 2]]

@@ -5,20 +5,15 @@ __pycache__/
 *.egg-info/
 .pytest_cache/
 
-# Shared market inputs and both N2 experiment families
+# Market cache and temporary files
 /data/*
 !/data/drive_n2/
 /data/drive_n2/*
-!/data/drive_n2/*.csv
-!/data/raw/
+!/data/drive_n2/n2_dataset.csv
 /results/*
-!/results/N2/
 !/results/RAC-SPT/
 data_cache/
-practice/
-
-# --- secrets ---
-.env
+manuscript/*.zip
 
 # --- LaTeX aux ---
 *.aux
@@ -36,5 +31,5 @@ practice/
 .ipynb_checkpoints/
 logs/
 
-!/results/N2/**/*.log
-!/results/RAC-SPT/**/*.log
+!/results/RAC-SPT/run.log
+!/results/RAC-SPT/model_records/run.log
