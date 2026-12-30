@@ -642,10 +642,19 @@ within RAC-SPT.
 
 \subsection{Dataset and Experimental Configuration}
 
-RAC-SPT was evaluated using daily adjusted closing prices
-of 20 Indian equities, with the NIFTY~50 as the market
-benchmark. The dataset contains 3,195 observations from
-January 1, 2014, to December 15, 2026. The out-of-sample
+RAC-SPT was evaluated on daily adjusted closing prices,
+downloaded from Yahoo Finance via \texttt{yfinance} for
+the NIFTY~50 index and 20 NSE-listed equities across nine
+sectors: HDFCBANK, ICICIBANK, SBIN, KOTAKBANK, AXISBANK,
+TCS, INFY, HCLTECH, RELIANCE, ONGC, NTPC, HINDUNILVR,
+ITC, NESTLEIND, SUNPHARMA, CIPLA, MARUTI, M\&M,
+TATASTEEL, and LT. Any stock with under 98\% valid data
+is excluded, though all 20 pass this screen. Short runs
+of up to three missing trading days are carried forward,
+incomplete dates are dropped, and the NIFTY~50 series is
+aligned and forward-filled to the equity calendar. The
+cleaned sample covers 3,195 trading days from January 1,
+2014, to December 15, 2026. The out-of-sample
 evaluation covers January 21, 2016, to December 15, 2026,
 using 22 chronological walk-forward windows.
 Each window comprises a 504-trading-day formation period
